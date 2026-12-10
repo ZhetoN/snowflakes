@@ -1027,6 +1027,11 @@
 
 		<script>
 			// Языки: русский, латышский, английский. Выбор помнится; первый раз — по языку браузера.
+			// русское число: 1 вырез, 2 выреза, 5 вырезов
+			const plural = (n, one, few, many) => {
+				const [d, h] = [n % 10, n % 100];
+				return d === 1 && h !== 11 ? one : d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many;
+			};
 			const texts = {
 				ru: {
 					title: 'Снежинка', diagonal: 'Диагональ экрана:', card: 'или приложи к экрану банковскую карту и подгони рамку ползунком',
@@ -1036,6 +1041,13 @@
 					size: 'Размер', smaller: 'меньше', bigger: 'больше', cm: 'см', calibrate: 'Калибровать экран',
 					mineTitle: 'Мои снежинки', close: 'закрыть', empty: 'Пока пусто — сохраняй закладкой на снежинке.', delete: 'удалить',
 					thumb: x => `№ ${x.seed}, ${x.cuts} вырезов, ${x.size} см`,
+					print: {
+						title: x => `Снежинка № ${x.seed} · ${x.count} ${plural(x.count, 'вырез', 'выреза', 'вырезов')} · ${x.size} см`,
+						scale: 'Печатать в масштабе 100 % (не «по размеру страницы»).',
+						cut: 'Отрезать квадрат по пунктиру',
+						steps: ['Согнуть пополам назад', 'Ещё раз пополам назад', 'Угол — на треть назад по линии',
+							'Ещё на треть назад, в ту же сторону', 'Вырезать заштрихованное через все слои', 'Развернуть'],
+					},
 				},
 				lv: {
 					title: 'Sniegpārsla', diagonal: 'Ekrāna diagonāle:', card: 'vai pieliec ekrānam bankas karti un pielāgo rāmi ar slīdni',
@@ -1045,6 +1057,13 @@
 					size: 'Izmērs', smaller: 'mazāk', bigger: 'vairāk', cm: 'cm', calibrate: 'Kalibrēt ekrānu',
 					mineTitle: 'Manas sniegpārslas', close: 'aizvērt', empty: 'Pagaidām tukšs — saglabā ar grāmatzīmi uz sniegpārslas.', delete: 'dzēst',
 					thumb: x => `Nr. ${x.seed}, ${x.cuts} iegriezumi, ${x.size} cm`,
+					print: {
+						title: x => `Sniegpārsla Nr. ${x.seed} · ${x.count} ${x.count % 10 === 1 && x.count % 100 !== 11 ? 'iegriezums' : 'iegriezumi'} · ${x.size} cm`,
+						scale: 'Drukāt mērogā 100 % (nevis «ietilpināt lapā»).',
+						cut: 'Nogriezt kvadrātu pa raustīto līniju',
+						steps: ['Pārlocīt uz pusēm uz aizmuguri', 'Vēlreiz uz pusēm uz aizmuguri', 'Stūri — trešdaļā uz aizmuguri pa līniju',
+							'Vēlreiz trešdaļā uz aizmuguri, uz to pašu pusi', 'Izgriezt iesvītroto caur visām kārtām', 'Atlocīt'],
+					},
 				},
 				en: {
 					title: 'Snowflake', diagonal: 'Screen diagonal:', card: 'or hold a bank card to the screen and fit the frame with the slider',
@@ -1054,6 +1073,13 @@
 					size: 'Size', smaller: 'smaller', bigger: 'bigger', cm: 'cm', calibrate: 'Calibrate screen',
 					mineTitle: 'My snowflakes', close: 'close', empty: 'Nothing yet — save one with the bookmark on the snowflake.', delete: 'delete',
 					thumb: x => `No. ${x.seed}, ${x.cuts} cuts, ${x.size} cm`,
+					print: {
+						title: x => `Snowflake No. ${x.seed} · ${x.count} ${x.count === 1 ? 'cut' : 'cuts'} · ${x.size} cm`,
+						scale: 'Print at 100 % scale (not “fit to page”).',
+						cut: 'Cut the square off along the dashed line',
+						steps: ['Fold in half, backwards', 'Fold in half again, backwards', 'Fold the corner a third back along the line',
+							'Fold another third back, the same way', 'Cut away the hatched part through all layers', 'Unfold'],
+					},
 				},
 			};
 			const languages = Object.keys(texts);
@@ -1726,16 +1752,66 @@
 			// пунктиру): линии сгибов и клин прямо на бумаге — серым то, что вырезать. Сгибы все назад (горой): пополам,
 			// ещё пополам, потом угол дважды на треть в одну сторону — сверху остаётся неподвижный сектор лицом вверх,
 			// клин напечатан на нём. Снизу — шаги картинками, без текста (кириллица в PDF без встроенного шрифта не пишется).
-			function download() {
+			// Текст для PDF — картинкой-маской 600 dpi: браузер рисует его своим шрифтом (кириллица, латышские буквы),
+			// в PDF он печатается цветом заливки, фон прозрачный. Шрифт в PDF не встраивается.
+			async function textMask(lines, size, width, align = 'center', weight = 400) {
+				const k = 600 / 72;                  // точек на пункт
+				const line = size * 1.25;
+				const font = `${weight} ${size * k}px system-ui, -apple-system, Helvetica, Arial, sans-serif`;
+				const measure = document.createElement('canvas').getContext('2d');
+				measure.font = font;
+				// перенос по словам в ширину
+				const wrapped = lines.flatMap(text => {
+					const result = [];
+					let current = '';
+					for (const word of text.split(' ')) {
+						const next = current ? `${current} ${word}` : word;
+						if (current && measure.measureText(next).width > width * k) {
+							result.push(current);
+							current = word;
+						} else {
+							current = next;
+						}
+					}
+					return [...result, current];
+				});
+				const canvas = document.createElement('canvas');
+				canvas.width = Math.ceil(width * k);
+				canvas.height = Math.ceil(wrapped.length * line * k);
+				const context = canvas.getContext('2d');
+				context.font = font;
+				context.textBaseline = 'alphabetic';
+				context.textAlign = align;
+				wrapped.forEach((text, i) => context.fillText(text, align === 'center' ? canvas.width / 2 : 0, (i * line + size) * k));
+				const alpha = context.getImageData(0, 0, canvas.width, canvas.height).data;
+				const row = Math.ceil(canvas.width / 8);
+				const bits = new Uint8Array(row * canvas.height);
+				for (let y = 0; y < canvas.height; y++) {
+					for (let x = 0; x < canvas.width; x++) {
+						if (alpha[(y * canvas.width + x) * 4 + 3] > 110) {
+							bits[y * row + (x >> 3)] |= 0x80 >> (x & 7);
+						}
+					}
+				}
+				const data = new Uint8Array(await new Response(new Blob([bits]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+				return { pixels: [canvas.width, canvas.height], width: canvas.width / k, height: canvas.height / k, data };
+			}
+
+			async function download() {
 				const pt = 72 / 2.54;                 // пунктов в сантиметре
 				const W = 21 * pt;                    // A4: 21 × 29,7 см
 				const H = 29.7 * pt;
 				const half = 10.5;                    // полсторона квадрата, см
 				const center = { x: W / 2, y: H - half * pt };
 				const u = centimeters / 800;          // см на единицу клина (радиус 400 — половина размера)
-				// клин (экранные координаты, y вниз, лучи 0° и 30° от вертикали вверх) → см от центра бумаги, y вверх,
-				// в секторе 240°…270° (поворот на 180°): этот сектор после сгибов сверху
-				const wedgeCm = p => ({ x: -p.x * u, y: p.y * u });
+				// клин (экранные координаты, y вниз, лучи 0° и 30° от вертикали вверх: в обычных углах 90°…60°) →
+				// см от центра бумаги, y вверх, в секторе 210°…240° (поворот на 150°): средняя треть угла — она после
+				// сгибов сверху (крайние трети уходят назад за неё)
+				const turn150 = rad(150);
+				const wedgeCm = p => {
+					const [x, y] = [p.x * u, -p.y * u];
+					return { x: x * Math.cos(turn150) - y * Math.sin(turn150), y: x * Math.sin(turn150) + y * Math.cos(turn150) };
+				};
 				const lines = [];
 				const out = text => lines.push(text);
 				const n = v => v.toFixed(2);
@@ -1753,7 +1829,7 @@
 				// углы сгибов на трети: лучи 210° и 240° от центра до края квадрата
 				const polar = (deg, r) => ({ x: Math.cos(rad(deg)) * r, y: Math.sin(rad(deg)) * r });
 				const edge = deg => polar(deg, half / Math.max(Math.abs(Math.cos(rad(deg))), Math.abs(Math.sin(rad(deg)))));
-				const sectorC = [{ x: 0, y: 0 }, edge(240), { x: 0, y: -half }];   // верхний после сгибов
+				const sectorB = [{ x: 0, y: 0 }, edge(210), { x: -half, y: -half }, edge(240)];   // верхний после сгибов
 				const outline = poly.map(wedgeCm);
 
 				// --- квадрат: сгибы, серое — вырезать, контур клина
@@ -1775,7 +1851,7 @@
 					out('Q');
 				};
 				out('q');
-				hatch(sectorC.map(paper), outline.map(paper), 0.3 * pt, 0.6);
+				hatch(sectorB.map(paper), outline.map(paper), 0.3 * pt, 0.6);
 				black();
 				solid(1.2);
 				out('1 j');
@@ -1796,9 +1872,10 @@
 
 				// --- линия отреза квадрата и ножницы
 				const cutY = H - 21 * pt;
-				const scissors = (x, y, size) => {
+				// ножницы лезвиями вправо; flip — влево (к фигуре)
+				const scissors = (x, y, size, flip = false) => {
 					out('q');
-					out(`1 0 0 1 ${n(x)} ${n(y)} cm`);
+					out(`${flip ? -1 : 1} 0 0 1 ${n(x)} ${n(y)} cm`);
 					solid(0.9);
 					black();
 					const k = size / 10;
@@ -1835,17 +1912,14 @@
 				steps.push({ shape: [{ x: -half, y: -half }, { x: 0, y: -half }, { x: 0, y: 0 }, { x: -half, y: 0 }],
 					folds: [[{ x: 0, y: 0 }, edge(210)], [{ x: 0, y: 0 }, edge(240)]], arrows: [turnArrow(192, 228, 8)] });
 				steps.push({ shape: [{ x: 0, y: 0 }, edge(210), { x: -half, y: -half }, { x: 0, y: -half }],
-					folds: [[{ x: 0, y: 0 }, edge(240)]], arrows: [turnArrow(222, 258, 8)] });
-				steps.push({ shape: sectorC, folds: [], arrows: [], wedge: true });
+					folds: [[{ x: 0, y: 0 }, edge(240)]], arrows: [turnArrow(258, 222, 8)] });
+				steps.push({ shape: sectorB, folds: [], arrows: [], wedge: true });
 				steps.push({ shape: [], folds: [], arrows: [], snowflake: true });
 				const slot = 80;
 				const gap = (W - 2 * 28 - steps.length * slot) / (steps.length - 1);
 				steps.forEach((step, index) => {
 					const left = 28 + index * (slot + gap);
 					const bottom = 70;
-					// номер шага
-					black();
-					out(`BT /F2 13 Tf ${n(left)} ${n(bottom + slot + 14)} Td (${index + 1}) Tj ET`);
 					// вписать фигуру (со стрелками) в клетку
 					const points = step.snowflake
 						? [{ x: -half, y: -half }, { x: half, y: half }]
@@ -1856,6 +1930,10 @@
 					const k = slot / span;
 					const mid = { x: (Math.max(...xs) + Math.min(...xs)) / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2 };
 					const at = p => ({ x: left + slot / 2 + (p.x - mid.x) * k, y: bottom + slot / 2 + (p.y - mid.y) * k });
+					// номер шага — по центру над своей картинкой, вплотную (а не у левого края клетки — путался с соседней)
+					const top = Math.max(...points.map(p => at(p).y));
+					black();
+					out(`BT /F2 13 Tf ${n(left + slot / 2 - 3.6)} ${n(top + 9)} Td (${index + 1}) Tj ET`);
 					out('q');
 					if (step.snowflake) {
 						// развернуть — снежинка: 12 копий клина, через одну зеркально
@@ -1905,37 +1983,64 @@
 							out('f');
 						});
 						if (step.wedge) {
-							scissors(left + slot * 1.1, bottom + slot * 0.15, 16);
+							scissors(at({ x: -8.6, y: -9.2 }).x, at({ x: -8.6, y: -9.2 }).y, 16);   // на заштрихованном — внутри своей картинки
 						}
 					}
 					out('Q');
 				});
 				// номер, вырезы, размер — чтобы найти снежинку снова; масштаб печати
-				const count = document.getElementById('cuts').value;
-				out('0.35 g');
-				out(`BT /F1 9 Tf 28 30 Td (#${seed}    ${count} cuts    ${centimeters} cm    print 100%) Tj ET`);
+				// --- тексты (на языке страницы) — масками; place: левый верх блока
+				const count = +document.getElementById('cuts').value;
+				const words = t('print');
+				const masks = [];
+				const place = async (lines, size, x, top, width, { align = 'center', weight = 400, gray = 0.2 } = {}) => {
+					const mask = await textMask(lines, size, width, align, weight);
+					masks.push(mask);
+					out(`q ${gray} g ${n(mask.width)} 0 0 ${n(mask.height)} ${n(x)} ${n(top - mask.height)} cm /T${masks.length} Do Q`);
+				};
+				await place([words.cut], 8, 42, cutY - 4, 300, { align: 'left', gray: 0.35 });
+				await place([words.title({ seed, count, size: centimeters })], 12, 28, cutY - 22, W - 56, { align: 'left', weight: 600 });
+				await place([words.scale], 8.5, 28, cutY - 40, W - 56, { align: 'left', gray: 0.35 });
+				for (const [index, caption] of words.steps.entries()) {
+					const left = 28 + index * (slot + gap);
+					await place([caption], 8, left + slot / 2 - (slot + gap - 6) / 2, 62, slot + gap - 6);
+				}
 
-				// --- сборка PDF: каталог, страницы, страница, содержимое, два шрифта из стандартных
+				// --- сборка PDF: каталог, страницы, страница, содержимое, два шрифта из стандартных, тексты-маски
 				const content = lines.join('\n');
 				const objects = [
 					'<< /Type /Catalog /Pages 2 0 R >>',
 					'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-					`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(W)} ${n(H)}] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>`,
-					`<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+					`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(W)} ${n(H)}] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> `
+						+ `/XObject << ${masks.map((_, i) => `/T${i + 1} ${7 + i} 0 R`).join(' ')} >> >> /Contents 4 0 R >>`,
+					[`<< /Length ${content.length} >>\nstream\n`, content, '\nendstream'],
 					'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
 					'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>',
+					...masks.map(m => [`<< /Type /XObject /Subtype /Image /Width ${m.pixels[0]} /Height ${m.pixels[1]} /ImageMask true `
+						+ `/Decode [1 0] /Filter /FlateDecode /Length ${m.data.length} >>\nstream\n`, m.data, '\nendstream']),
 				];
-				let pdf = '%PDF-1.4\n';
+				// части — строки (ASCII) и байты сжатых масок; смещения — в байтах
+				const parts = [];
+				let length = 0;
+				const write = part => {
+					const bytes = typeof part === 'string' ? new TextEncoder().encode(part) : part;
+					parts.push(bytes);
+					length += bytes.length;
+				};
+				write('%PDF-1.4\n');
 				const offsets = objects.map((body, i) => {
-					const offset = pdf.length;
-					pdf += `${i + 1} 0 obj\n${body}\nendobj\n`;
+					const offset = length;
+					write(`${i + 1} 0 obj\n`);
+					(Array.isArray(body) ? body : [body]).forEach(write);
+					write('\nendobj\n');
 					return offset;
 				});
-				const xref = pdf.length;
-				pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
+				const xref = length;
+				write(`xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
 					+ offsets.map(o => `${String(o).padStart(10, '0')} 00000 n \n`).join('')
-					+ `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
-				const blob = new Blob([pdf], { type: 'application/pdf' });
+					+ `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+				const pdf = parts;
+				const blob = new Blob(pdf, { type: 'application/pdf' });
 				const link = document.createElement('a');
 				link.href = URL.createObjectURL(blob);
 				link.download = `snowflake-${seed}-${count}.pdf`;
