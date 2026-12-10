@@ -19,7 +19,7 @@
 		<script data-goatcounter="https://zheton.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 		<title data-t="title">Снежинка</title>
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="7efb216-1796917765">
+		<meta name="version" content="7efb216-1796917977">
 		<style>
 			html, body {
 				height: 100%;
@@ -300,16 +300,13 @@
 				cursor: pointer;
 			}
 
-			#numberField {
-				width: 100%;
-				height: 52px;
-				font-size: 24px;
-				font-weight: 600;
-				text-align: center;
+			/* лист номера: снежинка меняется сразу — фон под листом не темнеет, видно, что выбираешь */
+			#numberSheet::backdrop {
+				background: transparent;
 			}
-			.wide.primary {
-				background: #2f80c8;
-				color: white;
+			#numberValue {
+				text-align: center;
+				font-size: 30px;
 			}
 			.sheet {
 				width: min(360px, calc(100vw - 32px));
@@ -978,8 +975,12 @@
 				<span data-t="numberTitle">Номер снежинки</span>
 				<button id="numberClose" class="step" data-label="close" aria-label="закрыть">×</button>
 			</div>
-			<input id="numberField" class="field" type="number" inputmode="numeric" enterkeyhint="go" min="1" max="999999">
-			<button id="numberGo" class="wide primary" data-t="numberGo">Открыть</button>
+			<div id="numberValue" class="value"></div>
+			<div class="slider">
+				<button id="numberLess" class="step" data-label="previous" aria-label="предыдущая">−</button>
+				<input id="numberSlider" type="range" min="1" max="999999" data-label="numberCaption" aria-label="номер">
+				<button id="numberMore" class="step" data-label="next" aria-label="следующая">+</button>
+			</div>
 		</dialog>
 		<dialog id="calibration">
 			<button id="calibrationClose" class="icon" data-label="close" aria-label="закрыть">×</button>
@@ -1134,7 +1135,7 @@
 				ru: {
 					title: 'Снежинка', diagonal: 'Диагональ экрана:', card: 'или приложи к экрану банковскую карту и подгони рамку ползунком',
 					done: 'Готово', reset: 'Сбросить', previous: 'предыдущая (←)', next: 'следующая (→)', wedge: 'один клин',
-					mine: 'мои снежинки', save: 'сохранить', download: 'скачать шаблон', language: 'Язык', numberTitle: 'Номер снежинки', numberGo: 'Открыть', screen: 'Экран', calibrateShort: 'Калибровать', settings: 'настройки', settingsTitle: 'Настройки', number: '№', numberCaption: 'Номер', saveButton: 'Сохранить', savedButton: 'Сохранено — убрать', downloadButton: 'Скачать шаблон', wedgeCaption: 'Один клин', viewAll: 'Снежинка', viewWedge: 'Один клин', swipeHint: 'Листай', wedgeShort: 'Клин', saveShort: 'Сохранить', downloadShort: 'Шаблон',
+					mine: 'мои снежинки', save: 'сохранить', download: 'скачать шаблон', language: 'Язык', numberTitle: 'Номер снежинки', screen: 'Экран', calibrateShort: 'Калибровать', settings: 'настройки', settingsTitle: 'Настройки', number: '№', numberCaption: 'Номер', saveButton: 'Сохранить', savedButton: 'Сохранено — убрать', downloadButton: 'Скачать шаблон', wedgeCaption: 'Один клин', viewAll: 'Снежинка', viewWedge: 'Один клин', swipeHint: 'Листай', wedgeShort: 'Клин', saveShort: 'Сохранить', downloadShort: 'Шаблон',
 					cuts: 'Вырезы', fewerCuts: 'меньше вырезов', moreCuts: 'больше вырезов', simple: 'Простые', lacy: 'Узорные',
 					size: 'Размер', smaller: 'меньше', bigger: 'больше', cm: 'см', calibrate: 'Калибровать экран',
 					mineTitle: 'Мои снежинки', close: 'закрыть', empty: 'Пока пусто — сохраняй закладкой на снежинке.', delete: 'удалить',
@@ -1150,7 +1151,7 @@
 				lv: {
 					title: 'Sniegpārsla', diagonal: 'Ekrāna diagonāle:', card: 'vai pieliec ekrānam bankas karti un pielāgo rāmi ar slīdni',
 					done: 'Gatavs', reset: 'Atiestatīt', previous: 'iepriekšējā (←)', next: 'nākamā (→)', wedge: 'viens ķīlis',
-					mine: 'manas sniegpārslas', save: 'saglabāt', download: 'lejupielādēt šablonu', language: 'Valoda', numberTitle: 'Sniegpārslas numurs', numberGo: 'Atvērt', screen: 'Ekrāns', calibrateShort: 'Kalibrēt', settings: 'iestatījumi', settingsTitle: 'Iestatījumi', number: 'Nr.', numberCaption: 'Numurs', saveButton: 'Saglabāt', savedButton: 'Saglabāts — noņemt', downloadButton: 'Lejupielādēt šablonu', wedgeCaption: 'Viens ķīlis', viewAll: 'Sniegpārsla', viewWedge: 'Viens ķīlis', swipeHint: 'Velc', wedgeShort: 'Ķīlis', saveShort: 'Saglabāt', downloadShort: 'Šablons',
+					mine: 'manas sniegpārslas', save: 'saglabāt', download: 'lejupielādēt šablonu', language: 'Valoda', numberTitle: 'Sniegpārslas numurs', screen: 'Ekrāns', calibrateShort: 'Kalibrēt', settings: 'iestatījumi', settingsTitle: 'Iestatījumi', number: 'Nr.', numberCaption: 'Numurs', saveButton: 'Saglabāt', savedButton: 'Saglabāts — noņemt', downloadButton: 'Lejupielādēt šablonu', wedgeCaption: 'Viens ķīlis', viewAll: 'Sniegpārsla', viewWedge: 'Viens ķīlis', swipeHint: 'Velc', wedgeShort: 'Ķīlis', saveShort: 'Saglabāt', downloadShort: 'Šablons',
 					cuts: 'Iegriezumi', fewerCuts: 'mazāk iegriezumu', moreCuts: 'vairāk iegriezumu', simple: 'Vienkāršas', lacy: 'Mežģīņu',
 					size: 'Izmērs', smaller: 'mazāk', bigger: 'vairāk', cm: 'cm', calibrate: 'Kalibrēt ekrānu',
 					mineTitle: 'Manas sniegpārslas', close: 'aizvērt', empty: 'Pagaidām tukšs — saglabā ar grāmatzīmi uz sniegpārslas.', delete: 'dzēst',
@@ -1166,7 +1167,7 @@
 				en: {
 					title: 'Snowflake', diagonal: 'Screen diagonal:', card: 'or hold a bank card to the screen and fit the frame with the slider',
 					done: 'Done', reset: 'Reset', previous: 'previous (←)', next: 'next (→)', wedge: 'one wedge',
-					mine: 'my snowflakes', save: 'save', download: 'download template', language: 'Language', numberTitle: 'Snowflake number', numberGo: 'Open', screen: 'Screen', calibrateShort: 'Calibrate', settings: 'settings', settingsTitle: 'Settings', number: 'No.', numberCaption: 'Number', saveButton: 'Save', savedButton: 'Saved — remove', downloadButton: 'Download template', wedgeCaption: 'One wedge', viewAll: 'Snowflake', viewWedge: 'One wedge', swipeHint: 'Swipe', wedgeShort: 'Wedge', saveShort: 'Save', downloadShort: 'Template',
+					mine: 'my snowflakes', save: 'save', download: 'download template', language: 'Language', numberTitle: 'Snowflake number', screen: 'Screen', calibrateShort: 'Calibrate', settings: 'settings', settingsTitle: 'Settings', number: 'No.', numberCaption: 'Number', saveButton: 'Save', savedButton: 'Saved — remove', downloadButton: 'Download template', wedgeCaption: 'One wedge', viewAll: 'Snowflake', viewWedge: 'One wedge', swipeHint: 'Swipe', wedgeShort: 'Wedge', saveShort: 'Save', downloadShort: 'Template',
 					cuts: 'Cuts', fewerCuts: 'fewer cuts', moreCuts: 'more cuts', simple: 'Simple', lacy: 'Lacy',
 					size: 'Size', smaller: 'smaller', bigger: 'bigger', cm: 'cm', calibrate: 'Calibrate screen',
 					mineTitle: 'My snowflakes', close: 'close', empty: 'Nothing yet — save one with the bookmark on the snowflake.', delete: 'delete',
@@ -2844,42 +2845,49 @@
 				}
 			}));
 			document.getElementById('seedField').addEventListener('change', e => jump({ seed: Math.max(1, Math.floor(+e.target.value) || 1), cuts: requested }));
-			// Номер (телефон): тап по номеру на синем — лист снизу: в поле текущий, выделен — набираешь поверх (на
-			// телефоне сразу цифровая клавиатура); «Открыть» / Enter — эта снежинка, пусто — просто закрыть
+			// Номер (телефон): тап по номеру на синем — лист снизу, как вырезы: значение, ползунок 1…999 999 и −/+ по
+			// одному; снежинка меняется сразу (пересчёт — раз в кадр, по последнему значению)
 			const numberSheet = document.getElementById('numberSheet');
-			const numberField = document.getElementById('numberField');
+			const numberSlider = document.getElementById('numberSlider');
+			const numberValue = document.getElementById('numberValue');
 			function closeSheet(sheet) {
 				if (!sheet.open || sheet.classList.contains('closing')) {
 					return;
 				}
 				sheet.classList.add('closing');
-				theme(blue);
 				setTimeout(() => {
 					sheet.classList.remove('closing');
 					sheet.close();
 				}, 250);
 			}
 			document.getElementById('number').addEventListener('click', () => {
-				numberField.value = seed;
-				theme(dimmed);
+				numberSlider.value = seed;
+				numberValue.textContent = seed;
 				numberSheet.showModal();
-				numberField.focus();
-				numberField.select();   // текущий выделен: набираешь — заменяется
+				numberSlider.blur();
 			});
-			const openNumber = () => {
-				const number = Math.floor(+numberField.value);
-				closeSheet(numberSheet);
-				numberField.blur();
-				if (number >= 1 && number !== seed) {
-					jump({ seed: number, cuts: requested });
+			let numberPending = false;
+			numberSlider.addEventListener('input', () => {
+				numberValue.textContent = numberSlider.value;
+				if (!numberPending) {
+					numberPending = true;
+					requestAnimationFrame(() => {
+						numberPending = false;
+						if (+numberSlider.value !== seed) {
+							jump({ seed: +numberSlider.value, cuts: requested });
+						}
+					});
+				}
+			});
+			const stepNumber = delta => {
+				const value = Math.min(lastNumber, Math.max(1, +numberSlider.value + delta));
+				if (value !== +numberSlider.value) {
+					numberSlider.value = value;
+					numberSlider.dispatchEvent(new Event('input'));
 				}
 			};
-			document.getElementById('numberGo').addEventListener('click', openNumber);
-			numberField.addEventListener('keydown', e => {
-				if (e.key === 'Enter') {
-					openNumber();
-				}
-			});
+			document.getElementById('numberLess').addEventListener('click', () => stepNumber(-1));
+			document.getElementById('numberMore').addEventListener('click', () => stepNumber(1));
 			document.getElementById('numberClose').addEventListener('click', () => closeSheet(numberSheet));
 			numberSheet.addEventListener('cancel', e => {
 				e.preventDefault();
