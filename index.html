@@ -1768,7 +1768,8 @@
 				fold();
 				// сгибы — только у края, по 3 см: на самой снежинке линий не останется
 				const mark = 3;
-				for (const deg of [0, 90, 180, 210, 240, 270]) {
+				// и линии на трети — с обеих сторон центра (210° и 30°, 240° и 60°)
+				for (const deg of [0, 30, 60, 90, 180, 210, 240, 270]) {
 					const end = edge(deg);
 					const length = Math.hypot(end.x, end.y);
 					path([end, { x: end.x * (1 - mark / length), y: end.y * (1 - mark / length) }].map(paper), false);
