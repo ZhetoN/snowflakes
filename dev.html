@@ -19,7 +19,7 @@
 		<script data-goatcounter="https://zheton.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 		<title data-t="title">Снежинка</title>
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="7efb216-1796918177">
+		<meta name="version" content="7efb216-1796918268">
 		<style>
 			html, body {
 				height: 100%;
@@ -2537,7 +2537,7 @@
 					shade(back, 1, true);
 				}
 			});
-			// Подсказка: на телефоне, пока ни разу не листали, — плашка «← Листай» и верхняя карточка сама чуть отъезжает
+			// Подсказка: на сенсорном экране, пока ни разу не листали, — плашка «← Листай» и верхняя карточка сама чуть отъезжает
 			// влево и возвращается (виден краешек следующей); два раза, через паузу. Первый свайп — больше никогда.
 			const swipedKey = 'snowflake.swiped';
 			const hint = document.getElementById('swipeHint');
@@ -2552,7 +2552,8 @@
 					setTimeout(() => hint.hidden = true, 300);
 				}
 			};
-			if (matchMedia('(max-width: 700px)').matches && !localStorage.getItem(swipedKey)) {
+			// только сенсорный экран: с мышью стрелки на месте — подсказка про свайп ни к чему
+			if (matchMedia('(hover: none) and (pointer: coarse)').matches && !localStorage.getItem(swipedKey)) {
 				let times = 0;
 				const nudge = () => {
 					if (touch || settle || localStorage.getItem(swipedKey)) {
