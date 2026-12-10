@@ -19,7 +19,7 @@
 		<script data-goatcounter="https://zheton.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 		<title data-t="title">Снежинка</title>
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="7efb216-1796916429">
+		<meta name="version" content="3d749c5-1796918949">
 		<style>
 			html, body {
 				height: 100%;
@@ -29,6 +29,13 @@
 			* {
 				touch-action: manipulation;
 				-webkit-tap-highlight-color: transparent;
+			}
+			/* без рамок фокуса браузера; поле в фокусе — только рамка темнее */
+			:focus {
+				outline: none;
+			}
+			.field:focus {
+				border-color: #8fb5d6;
 			}
 			/* квадрат 21 × 21 см (синий) по центру, стрелки по бокам на фоне окна; справа панель — настройки и сохранённые */
 			body {
@@ -84,8 +91,58 @@
 				line-height: 1;
 				cursor: pointer;
 			}
+			/* мышь (узкое окно компьютера — тот же вид, что на телефоне): подсветка при наведении */
+			@media (hover: hover) {
+				.step:hover {
+					background: #e2eaf2;
+				}
+			}
 			.step:active {
 				background: #dbe7f2;
+			}
+			.step:disabled {
+				opacity: 0.35;
+				cursor: default;
+				pointer-events: none;
+			}
+			/* закрыть — везде одинаково: × без подложки; под палец 44 px, на компьютере компактно, подсветка при наведении */
+			.close {
+				flex: none;
+				width: 44px;
+				height: 44px;
+				margin: -8px -10px -8px 0;
+				border: none;
+				border-radius: 8px;
+				background: transparent;
+				color: #1f3f5c;
+				cursor: pointer;
+			}
+			@media (hover: hover) {
+				.close {
+					width: 30px;
+					height: 30px;
+					margin: -4px -6px -4px 0;
+				}
+				.close:hover {
+					background: #eef3f8;
+				}
+			}
+			/* −, +, × — линиями: знаки шрифта сидят не по центру строки, кнопки выглядели кривыми */
+			:where(button:has(> .glyph)) {   /* :where — не перебивать правила, которые такие кнопки прячут */
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				padding: 0;
+			}
+			.glyph {
+				width: 50%;
+				height: 50%;
+				max-width: 20px;
+				max-height: 20px;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 2.2;
+				stroke-linecap: round;
 			}
 			.slider {
 				display: flex;
@@ -163,16 +220,19 @@
 				font-size: 16px;
 				color: #1f3f5c;
 			}
+			/* ширина — ровно две цифры: лишнее место в поле сдвигало «20 см» вправо от середины между − и + */
 			#size {
-				width: 2.2em;
+				width: 2ch;
+				padding: 0;
 				border: none;
 				background: transparent;
 				font: 600 18px system-ui, sans-serif;
+				font-variant-numeric: tabular-nums;
 				color: #1f3f5c;
-				text-align: right;
+				text-align: center;
 				-moz-appearance: textfield;
 			}
-			#size::-webkit-inner-spin-button, #seed::-webkit-inner-spin-button {
+			#size::-webkit-inner-spin-button {
 				-webkit-appearance: none;
 			}
 			/* переключатель вместо галочки */
@@ -212,7 +272,7 @@
 				border: none;
 				border-radius: 10px;
 				background: #eef3f8;
-				color: #2c5d88;
+				color: #1f3f5c;   /* тёмным, как выбранное в переключателях */
 				cursor: pointer;
 			}
 			/* телефон: строка действий вверху нижней панели — иконка и подпись */
@@ -275,7 +335,7 @@
 				align-items: center;
 				gap: 4px;
 				height: 44px;
-				padding: 0 6px 0 14px;
+				padding: 0 16px;
 				box-sizing: border-box;
 				border-radius: 22px;
 				background: transparent;
@@ -283,21 +343,25 @@
 				font-size: 15px;
 			}
 			#seed {
-				width: 5.2em;
-				height: 36px;
-				padding: 0 6px;
+				font-weight: 600;
+				font-size: 16px;
+			}
+			/* номер на синем — надпись в кнопке; ввод — в листе #numberSheet */
+			#number {
 				border: none;
-				border-radius: 18px;
+				font: inherit;
+				cursor: pointer;
+			}
+
+			/* лист номера: снежинка меняется сразу — фон под листом не темнеет, видно, что выбираешь */
+			#numberSheet::backdrop {
 				background: transparent;
-				color: white;
-				font: 600 16px system-ui, sans-serif;
-				-moz-appearance: textfield;
 			}
-			#seed:focus {
-				outline: none;
-				background: rgba(255, 255, 255, 0.2);
+			#numberValue {
+				text-align: center;
+				font-size: 30px;
 			}
-			#settings {
+			.sheet {
 				width: min(360px, calc(100vw - 32px));
 				box-sizing: border-box;
 				padding: 16px 20px 20px;
@@ -305,12 +369,12 @@
 				border-radius: 18px;
 				box-shadow: 0 8px 30px rgba(23, 63, 102, 0.25);
 			}
-			#settings[open] {
+			.sheet[open] {
 				display: flex;
 				flex-direction: column;
 				gap: 12px;
 			}
-			#settings::backdrop {
+			.sheet::backdrop {
 				background: rgba(23, 63, 102, 0.35);
 			}
 			/* лист выезжает снизу, фон темнеет; при закрытии — обратно */
@@ -334,24 +398,24 @@
 					opacity: 0;
 				}
 			}
-			#settings[open] {
+			.sheet[open] {
 				animation: sheetIn 0.25s ease-out;
 			}
-			#settings[open]::backdrop {
+			.sheet[open]::backdrop {
 				animation: fadeIn 0.25s ease-out;
 			}
-			#settings.closing {
+			.sheet.closing {
 				animation: sheetOut 0.25s ease-in forwards;
 			}
-			#settings.closing::backdrop {
+			.sheet.closing::backdrop {
 				animation: fadeOut 0.25s ease-in forwards;
 			}
-			#settings .gallery-head {
+			.sheet .gallery-head {
 				font-size: 18px;
 			}
 			/* телефон: настройки — лист снизу */
 			@media (max-width: 700px) {
-				#settings {
+				.sheet {
 					width: 100%;
 					max-width: none;
 					margin: auto 0 0;
@@ -450,7 +514,11 @@
 				background: #e2eaf2;
 				color: #1f3f5c;
 			}
-			#panelSettings[hidden], #controls[hidden] {
+			/* настройки компьютера: разделы (Язык, Экран) — с отступом */
+			#panelSettings .section {
+				margin-top: 12px;
+			}
+			#panelSettings[hidden], #controls[hidden], .panel-head[hidden] {
 				display: none;
 			}
 			/* смена страниц панели: настройки въезжают справа, контролы возвращаются слева */
@@ -739,14 +807,6 @@
 				body .gallery-head {
 					font-size: 16px;
 				}
-				body #galleryClose {
-					display: flex;
-					align-items: center;
-					justify-content: center;
-					width: 28px;
-					height: 28px;
-					font-size: 18px;
-				}
 				body #saved {
 					grid-template-columns: 1fr 1fr;
 				}
@@ -809,10 +869,35 @@
 				cursor: pointer;
 			}
 			#calibration {
+				position: fixed;
 				border: none;
 				border-radius: 8px;
 				padding: 20px;
 				text-align: center;
+			}
+			/* кнопки — как в панели; «Готово» — главная, синим */
+			.calibration-buttons {
+				display: flex;
+				justify-content: center;
+				gap: 8px;
+				margin-top: 12px;
+			}
+			.calibration-buttons .wide {
+				min-width: 110px;
+				padding: 0 16px;
+			}
+			#calibrated {
+				background: #2f80c8;
+				color: white;
+			}
+			#calibrated:hover {
+				background: #2a73b4;
+			}
+			#calibrationClose {
+				position: absolute;
+				top: 8px;
+				right: 8px;
+				margin: 0;
 			}
 			#card {
 				margin: 16px auto;
@@ -881,9 +966,11 @@
 					top: calc(6px + env(safe-area-inset-top));
 					right: 6px;
 				}
+				/* номер — видно, что нажимается: лёгкая плашка; ввод прямо в ней */
 				.pill {
 					top: calc(6px + env(safe-area-inset-top));
 					left: 6px;
+					background: rgba(255, 255, 255, 0.16);
 				}
 				#saved {
 					grid-template-columns: repeat(3, 1fr);
@@ -913,10 +1000,10 @@
 	</head>
 	<body>
 		<!-- настройки: язык, калибровка экрана -->
-		<dialog id="settings">
+		<dialog id="settings" class="sheet">
 			<div class="gallery-head">
 				<span data-t="settingsTitle">Настройки</span>
-				<button id="settingsClose" class="step" data-label="close" aria-label="закрыть">×</button>
+				<button id="settingsClose" class="close" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
 			</div>
 			<div class="caption" data-t="language">Язык</div>
 			<div id="languages" class="segmented" role="radiogroup">
@@ -926,7 +1013,21 @@
 			</div>
 			<button id="calibrate" class="wide" data-t="calibrate">Калибровать экран</button>
 		</dialog>
+		<!-- номер снежинки (телефон): тап по номеру на синем — лист с полем и кнопкой -->
+		<dialog id="numberSheet" class="sheet">
+			<div class="gallery-head">
+				<span data-t="numberTitle">Номер снежинки</span>
+				<button id="numberClose" class="close" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+			</div>
+			<div id="numberValue" class="value"></div>
+			<div class="slider">
+				<button id="numberLess" class="step" data-label="previous" aria-label="предыдущая"><svg viewBox="0 0 24 24" class="glyph"><path d="M6 12h12"/></svg></button>
+				<input id="numberSlider" type="range" min="1" max="999999" data-label="numberCaption" aria-label="номер">
+				<button id="numberMore" class="step" data-label="next" aria-label="следующая"><svg viewBox="0 0 24 24" class="glyph"><path d="M6 12h12M12 6v12"/></svg></button>
+			</div>
+		</dialog>
 		<dialog id="calibration">
+			<button id="calibrationClose" class="close" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
 			<div><span data-t="diagonal">Диагональ экрана:</span>
 				<select id="diagonal">
 					<option value="">—</option>
@@ -967,9 +1068,9 @@
 			<div style="margin-top: 12px" data-t="card">или приложи к экрану банковскую карту и подгони рамку ползунком</div>
 			<div id="card"></div>
 			<input id="cardScale" type="range" min="0.5" max="2" step="0.002" style="width: 320px">
-			<div style="margin-top: 12px">
-				<button id="calibrated" data-t="done">Готово</button>
-				<button id="uncalibrated" data-t="reset">Сбросить</button>
+			<div class="calibration-buttons">
+				<button id="uncalibrated" class="wide" data-t="reset">Сбросить</button>
+				<button id="calibrated" class="wide" data-t="done">Готово</button>
 			</div>
 		</dialog>
 		<div id="view">
@@ -982,7 +1083,7 @@
 			<button data-view="all" class="active" data-t="viewAll">Снежинка</button>
 			<button data-view="wedge" data-t="viewWedge">Один клин</button>
 		</div>
-		<label id="number" class="pill"><span data-t="number">№</span> <input id="seed" type="number" inputmode="numeric" min="1"></label>
+		<button id="number" class="pill" data-label="numberTitle"><span data-t="number">№</span> <span id="seed"></span></button>
 		<input id="debug" type="checkbox" hidden>
 		<!-- общее для карточек: тени и переливы бумаги -->
 		<svg id="shared" width="0" height="0" style="position: absolute">
@@ -1001,7 +1102,7 @@
 		<div id="gallery" hidden>
 			<div class="gallery-head">
 				<span data-t="mineTitle">Мои снежинки</span>
-				<button id="galleryClose" class="step" data-label="close" aria-label="закрыть">×</button>
+				<button id="galleryClose" class="close" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
 			</div>
 			<div id="galleryEmpty" class="caption" data-t="empty">Пока пусто — сохраняй закладкой на снежинке.</div>
 			<div id="saved"></div>
@@ -1019,27 +1120,32 @@
 				<button id="settingsButton" class="icon" data-title="settings" title="настройки" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M 19.11 10.36 L 22.10 10.58 L 22.10 13.42 L 19.11 13.64 L 18.19 15.87 L 20.15 18.14 L 18.14 20.15 L 15.87 18.19 L 13.64 19.11 L 13.42 22.10 L 10.58 22.10 L 10.36 19.11 L 8.13 18.19 L 5.86 20.15 L 3.85 18.14 L 5.81 15.87 L 4.89 13.64 L 1.90 13.42 L 1.90 10.58 L 4.89 10.36 L 5.81 8.13 L 3.85 5.86 L 5.86 3.85 L 8.13 5.81 L 10.36 4.89 L 10.58 1.90 L 13.42 1.90 L 13.64 4.89 L 15.87 5.81 L 18.14 3.85 L 20.15 5.86 L 18.19 8.13 Z" stroke-linejoin="round"/><circle cx="12" cy="12" r="3"/></svg></button>
 			</div>
 			<div id="panelSettings" class="desktop" hidden>
+				<div class="gallery-head">
+					<span data-t="settingsTitle">Настройки</span>
+					<button id="panelSettingsClose" class="close" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+				</div>
 				<div class="caption" data-t="language">Язык</div>
 				<div class="segmented" role="radiogroup">
 					<button data-language="ru" role="radio">Русский</button>
 					<button data-language="lv" role="radio">Latviešu</button>
 					<button data-language="en" role="radio">English</button>
 				</div>
-				<button id="calibrateButton" class="wide" data-t="calibrate">Калибровать экран</button>
+				<div class="caption section" data-t="screen">Экран</div>
+				<button id="calibrateButton" class="wide" data-t="calibrateShort">Калибровать</button>
 			</div>
 			<div id="controls">
 				<!-- компьютер: всё здесь, на синем только стрелки; телефон: это — иконками в строке действий и в настройках -->
 				<div class="desktop">
-					<div class="row"><span class="caption" data-t="numberCaption">Номер</span><input id="seedField" class="field" type="number" min="1"></div>
+					<div class="row"><span class="caption" data-t="numberCaption">Номер</span><input id="seedField" class="field" type="number" min="1" max="999999"></div>
 					<button id="saveButton" class="wide" data-t="saveButton">Сохранить</button>
 					<button id="downloadButton" class="wide" data-t="downloadButton">Скачать шаблон</button>
 					<button id="mineButton" class="wide" data-t="mineTitle">Мои снежинки</button>
 				</div>
 				<div class="row head"><span class="caption" data-t="cuts">Вырезы</span><span id="cutsValue" class="value"></span></div>
 				<div class="slider">
-					<button id="cutsLess" class="step" data-label="fewerCuts" aria-label="меньше вырезов">−</button>
+					<button id="cutsLess" class="step" data-label="fewerCuts" aria-label="меньше вырезов"><svg viewBox="0 0 24 24" class="glyph"><path d="M6 12h12"/></svg></button>
 					<input id="cuts" type="range" min="1" max="20" value="6" data-label="cuts" aria-label="вырезы">
-					<button id="cutsMore" class="step" data-label="moreCuts" aria-label="больше вырезов">+</button>
+					<button id="cutsMore" class="step" data-label="moreCuts" aria-label="больше вырезов"><svg viewBox="0 0 24 24" class="glyph"><path d="M6 12h12M12 6v12"/></svg></button>
 				</div>
 				<div class="duo">
 					<div class="segmented" role="radiogroup">
@@ -1049,9 +1155,9 @@
 					<div class="row">
 						<span class="caption" data-t="size">Размер</span>
 						<span class="stepper">
-							<button id="sizeLess" class="step" data-label="smaller" aria-label="меньше">−</button>
-							<span class="amount"><input id="size" type="number" inputmode="numeric" min="5" max="19" value="18"> <span data-t="cm">см</span></span>
-							<button id="sizeMore" class="step" data-label="bigger" aria-label="больше">+</button>
+							<button id="sizeLess" class="step" data-label="smaller" aria-label="меньше"><svg viewBox="0 0 24 24" class="glyph"><path d="M6 12h12"/></svg></button>
+							<span class="amount"><input id="size" type="number" inputmode="numeric" min="5" max="20" value="20"> <span data-t="cm">см</span></span>
+							<button id="sizeMore" class="step" data-label="bigger" aria-label="больше"><svg viewBox="0 0 24 24" class="glyph"><path d="M6 12h12M12 6v12"/></svg></button>
 						</span>
 					</div>
 				</div>
@@ -1073,7 +1179,7 @@
 				ru: {
 					title: 'Снежинка', diagonal: 'Диагональ экрана:', card: 'или приложи к экрану банковскую карту и подгони рамку ползунком',
 					done: 'Готово', reset: 'Сбросить', previous: 'предыдущая (←)', next: 'следующая (→)', wedge: 'один клин',
-					mine: 'мои снежинки', save: 'сохранить', download: 'скачать шаблон', language: 'Язык', settings: 'настройки', settingsTitle: 'Настройки', number: '№', numberCaption: 'Номер', saveButton: 'Сохранить', savedButton: 'Сохранено — убрать', downloadButton: 'Скачать шаблон', wedgeCaption: 'Один клин', viewAll: 'Снежинка', viewWedge: 'Один клин', swipeHint: 'Листай', wedgeShort: 'Клин', saveShort: 'Сохранить', downloadShort: 'Шаблон',
+					mine: 'мои снежинки', save: 'сохранить', download: 'скачать шаблон', language: 'Язык', numberTitle: 'Номер снежинки', screen: 'Экран', calibrateShort: 'Калибровать', settings: 'настройки', settingsTitle: 'Настройки', number: '№', numberCaption: 'Номер', saveButton: 'Сохранить', savedButton: 'Сохранено — убрать', downloadButton: 'Скачать шаблон', wedgeCaption: 'Один клин', viewAll: 'Снежинка', viewWedge: 'Один клин', swipeHint: 'Листай', wedgeShort: 'Клин', saveShort: 'Сохранить', downloadShort: 'Шаблон',
 					cuts: 'Вырезы', fewerCuts: 'меньше вырезов', moreCuts: 'больше вырезов', simple: 'Простые', lacy: 'Узорные',
 					size: 'Размер', smaller: 'меньше', bigger: 'больше', cm: 'см', calibrate: 'Калибровать экран',
 					mineTitle: 'Мои снежинки', close: 'закрыть', empty: 'Пока пусто — сохраняй закладкой на снежинке.', delete: 'удалить',
@@ -1089,7 +1195,7 @@
 				lv: {
 					title: 'Sniegpārsla', diagonal: 'Ekrāna diagonāle:', card: 'vai pieliec ekrānam bankas karti un pielāgo rāmi ar slīdni',
 					done: 'Gatavs', reset: 'Atiestatīt', previous: 'iepriekšējā (←)', next: 'nākamā (→)', wedge: 'viens ķīlis',
-					mine: 'manas sniegpārslas', save: 'saglabāt', download: 'lejupielādēt šablonu', language: 'Valoda', settings: 'iestatījumi', settingsTitle: 'Iestatījumi', number: 'Nr.', numberCaption: 'Numurs', saveButton: 'Saglabāt', savedButton: 'Saglabāts — noņemt', downloadButton: 'Lejupielādēt šablonu', wedgeCaption: 'Viens ķīlis', viewAll: 'Sniegpārsla', viewWedge: 'Viens ķīlis', swipeHint: 'Velc', wedgeShort: 'Ķīlis', saveShort: 'Saglabāt', downloadShort: 'Šablons',
+					mine: 'manas sniegpārslas', save: 'saglabāt', download: 'lejupielādēt šablonu', language: 'Valoda', numberTitle: 'Sniegpārslas numurs', screen: 'Ekrāns', calibrateShort: 'Kalibrēt', settings: 'iestatījumi', settingsTitle: 'Iestatījumi', number: 'Nr.', numberCaption: 'Numurs', saveButton: 'Saglabāt', savedButton: 'Saglabāts — noņemt', downloadButton: 'Lejupielādēt šablonu', wedgeCaption: 'Viens ķīlis', viewAll: 'Sniegpārsla', viewWedge: 'Viens ķīlis', swipeHint: 'Velc', wedgeShort: 'Ķīlis', saveShort: 'Saglabāt', downloadShort: 'Šablons',
 					cuts: 'Iegriezumi', fewerCuts: 'mazāk iegriezumu', moreCuts: 'vairāk iegriezumu', simple: 'Vienkāršas', lacy: 'Mežģīņu',
 					size: 'Izmērs', smaller: 'mazāk', bigger: 'vairāk', cm: 'cm', calibrate: 'Kalibrēt ekrānu',
 					mineTitle: 'Manas sniegpārslas', close: 'aizvērt', empty: 'Pagaidām tukšs — saglabā ar grāmatzīmi uz sniegpārslas.', delete: 'dzēst',
@@ -1105,7 +1211,7 @@
 				en: {
 					title: 'Snowflake', diagonal: 'Screen diagonal:', card: 'or hold a bank card to the screen and fit the frame with the slider',
 					done: 'Done', reset: 'Reset', previous: 'previous (←)', next: 'next (→)', wedge: 'one wedge',
-					mine: 'my snowflakes', save: 'save', download: 'download template', language: 'Language', settings: 'settings', settingsTitle: 'Settings', number: 'No.', numberCaption: 'Number', saveButton: 'Save', savedButton: 'Saved — remove', downloadButton: 'Download template', wedgeCaption: 'One wedge', viewAll: 'Snowflake', viewWedge: 'One wedge', swipeHint: 'Swipe', wedgeShort: 'Wedge', saveShort: 'Save', downloadShort: 'Template',
+					mine: 'my snowflakes', save: 'save', download: 'download template', language: 'Language', numberTitle: 'Snowflake number', screen: 'Screen', calibrateShort: 'Calibrate', settings: 'settings', settingsTitle: 'Settings', number: 'No.', numberCaption: 'Number', saveButton: 'Save', savedButton: 'Saved — remove', downloadButton: 'Download template', wedgeCaption: 'One wedge', viewAll: 'Snowflake', viewWedge: 'One wedge', swipeHint: 'Swipe', wedgeShort: 'Wedge', saveShort: 'Save', downloadShort: 'Template',
 					cuts: 'Cuts', fewerCuts: 'fewer cuts', moreCuts: 'more cuts', simple: 'Simple', lacy: 'Lacy',
 					size: 'Size', smaller: 'smaller', bigger: 'bigger', cm: 'cm', calibrate: 'Calibrate screen',
 					mineTitle: 'My snowflakes', close: 'close', empty: 'Nothing yet — save one with the bookmark on the snowflake.', delete: 'delete',
@@ -1162,7 +1268,7 @@
 			// Ножницами не вырезать тоньше 2 мм: ни вырез — его толщина, диаметр вписанной окружности, — ни полоску
 			// бумаги между вырезами. Миллиметры — от размера снежинки: от кончика до кончика 800 единиц.
 			let minThickness = 8;
-			let centimeters = 18;
+			let centimeters = 20;
 
 			// Размер снежинки — на экране тоже в сантиметрах. CSS-сантиметр точен на печати, а на экране — как
 			// у монитора, и браузер его не знает: поправку один раз подгоняют по банковской карте (85,6 × 54 мм),
@@ -1177,9 +1283,22 @@
 			} catch (e) {}
 
 			function applySize() {
-				centimeters = Math.min(19, Math.max(5, +document.getElementById('size').value || 18));
+				centimeters = Math.min(20, Math.max(5, +document.getElementById('size').value || 20));
 				minThickness = 2 / (centimeters * 10 / 800);
 				layout();
+				syncSteps();
+			}
+			// − / + на пределе (вырезы, размер, номер) — неактивны
+			function syncSteps() {
+				const limits = [['cutsLess', 'cutsMore', 'cuts'], ['sizeLess', 'sizeMore', 'size'], ['numberLess', 'numberMore', 'numberSlider']];
+				for (const [less, more, id] of limits) {
+					const field = document.getElementById(id);
+					if (!field) {
+						continue;
+					}
+					document.getElementById(less).disabled = +field.value <= +field.min;
+					document.getElementById(more).disabled = +field.value >= +field.max;
+				}
 			}
 
 			// Карточки колоды: в каждой свой клин (wedge-a / wedge-b), фон-квадрат и снежинка с тенью
@@ -1202,7 +1321,8 @@
 			stack(front, back);
 
 			// Экран: viewBox — пиксели окна (CSS), центр в 0. Фон — бумажный квадрат для сложения, 21 см — ширина A4;
-			// снежинка — до 19 см: принтер не печатает поля по 4–5 мм, и кончики лучей не ложатся на край.
+			// снежинка — до 20 см (от кончика до кончика): лучи все доходят до края клина, а квадрат бумаги 21 см — до его
+			// стороны по лучу 10,5 см, 5 мм в запас; печатается только клин в середине листа — поля принтера не мешают.
 			// Снежинка (800 единиц от кончика до кончика) — в сантиметрах, по центру квадрата.
 			const sheet = { width: 21, height: 29.7 };
 			const square = 21;
@@ -1221,7 +1341,8 @@
 					card.svg.setAttribute('viewBox', `${-width / 2} ${phone ? -height / 2 : -side / 2} ${width} ${height}`);
 					[['x', -cardWidth / 2], ['y', -cardHeight / 2], ['width', cardWidth], ['height', cardHeight]]
 						.forEach(([k, v]) => card.background.setAttribute(k, v));
-					card.scaled.setAttribute('transform', `scale(${centimeters * cm / 800})`);
+					// телефон: снежинка всегда во всю карточку — сантиметры на экране не видны, размер идёт в шаблон
+					card.scaled.setAttribute('transform', `scale(${(phone ? 20 : centimeters) * cm / 800})`);
 				});
 				document.getElementById('view').style.setProperty('--sheet', `${side / 2}px`);
 			}
@@ -1539,15 +1660,16 @@
 
 			let seed = 0;
 
-			// «Ещё» — новый номер и число вырезов; номер задаёт наружный обрез, число вырезов и режим режут его заново
-			// Листать как карусель: вправо — новая случайная (и число вырезов — от простых до кружевных) или вперёд
-			// по уже показанным, если листали назад; влево — назад по показанным.
-			const history = [];
-			let place = -1;
+			// Номер задаёт наружный обрез, число вырезов и режим режут его заново. Листать — по номерам: вперёд +1,
+			// назад −1 (соседние номера — совсем разные снежинки, так что это та же «случайность», зато номер понятен
+			// и листает от набранного); число вырезов при листании — какое на ползунке.
+			const lastNumber = 999999;
+			const nextItem = () => ({ seed: seed % lastNumber + 1, cuts: requested });
+			const prevItem = () => seed > 1 ? { seed: seed - 1, cuts: requested } : null;
 			function visit(item) {
 				requested = item.cuts;
-				show(item.seed);
-				document.getElementById('prev').disabled = place <= 0;
+				show(Math.min(lastNumber, Math.max(1, item.seed)));   // номера 1…999 999
+				document.getElementById('prev').disabled = seed <= 1;
 				// колода: следующую — во вторую карточку, под верхнюю, когда браузер свободен
 				prepare();
 			}
@@ -1575,52 +1697,32 @@
 				slider.max = state.max;
 				slider.value = state.value;
 				document.getElementById('cutsValue').textContent = state.label;
+				syncSteps();
 			}
 			let preparing = 0;
 			function prepare() {
 				clearTimeout(preparing);
 				preparing = setTimeout(() => drawInto(back, nextItem()), 50);
 			}
-			// перейти к снежинке (новой, по номеру, из сохранённых) — в историю после текущей
-			function jump(item) {
-				if (place >= 0) {
-					history[place].cuts = requested;
-				}
-				history.splice(place + 1);
-				history.push(item);
-				place = history.length - 1;
-				visit(item);
-			}
-			// следующая новая — выбрана заранее, чтобы лежать в колоде под верхней
-			const randomItem = () => ({ seed: 1 + Math.floor(Math.random() * 999999), cuts: 3 + Math.floor(Math.random() * 13) });
-			let upcoming = randomItem();
+			// перейти к снежинке (по номеру, из сохранённых)
+			const jump = visit;
+			// первая при открытии — случайный номер
 			function generate() {
-				const item = upcoming;
-				upcoming = randomItem();
-				jump(item);
+				jump({ seed: 1 + Math.floor(Math.random() * lastNumber), cuts: requested });
 			}
-			const nextItem = () => place < history.length - 1 ? history[place + 1] : upcoming;
 			function next() {
-				if (place < history.length - 1) {
-					history[place].cuts = requested;
-					place++;
-					visit(history[place]);
-				} else {
-					generate();
-				}
+				visit(nextItem());
 			}
 			function prev() {
-				if (place > 0) {
-					// число вырезов, выставленное на этой снежинке, — с ней
-					history[place].cuts = requested;
-					place--;
-					visit(history[place]);
+				const item = prevItem();
+				if (item) {
+					visit(item);
 				}
 			}
 
 			function show(number) {
 				seed = number;
-				document.getElementById('seed').value = seed;
+				document.getElementById('seed').textContent = seed;
 				document.getElementById('seedField').value = seed;
 				rng = mulberry32(seed);
 				outline = wedge();
@@ -1671,6 +1773,7 @@
 				if (shapes.has(shapeKey)) {
 					poly = shapes.get(shapeKey);
 					document.getElementById('cutsValue').textContent = count;
+					syncSteps();
 					if (draw) {
 						present(count);
 					}
@@ -1718,6 +1821,7 @@
 				}
 				shapes.set(shapeKey, best);
 				document.getElementById('cutsValue').textContent = count;
+				syncSteps();
 				if (draw) {
 					present(count);
 				}
@@ -2244,7 +2348,7 @@
 						touches.push([performance.now(), type]);
 						record(type, Math.round(e.touches[0]?.clientX ?? -1), Math.round(e.touches[0]?.clientY ?? -1), e.target.id || e.target.tagName,
 							touch ? (touch.horizontal === null ? '?' : touch.horizontal === false ? 'vertical' : touch.back ? 'back' : 'fwd') : '-',
-							settle ? 'settle' : '', place, history.length, document.getElementById('seed').value);
+							settle ? 'settle' : '', seed);
 					}, { capture: true, passive: true });
 				}
 				const loop = now => {
@@ -2390,10 +2494,10 @@
 				if (touch.horizontal === null && (Math.abs(dx) > 10 || Math.abs(dy) > 60)) {
 					touch.horizontal = Math.abs(dx) > 10;
 					// вправо и есть что класть — предыдущую во вторую карточку, поверх, из-за левого края
-					touch.back = touch.horizontal && dx > 0 && place > 0;
+					touch.back = touch.horizontal && dx > 0 && seed > 1;
 					clearTimeout(preparing);
 					if (touch.back) {
-						drawInto(back, history[place - 1]);
+						drawInto(back, prevItem());
 						stack(back, front);
 						shift(back, -width, false);
 						shade(front, 0, false);
@@ -2459,7 +2563,7 @@
 					shade(back, 1, true);
 				}
 			});
-			// Подсказка: на телефоне, пока ни разу не листали, — плашка «← Листай» и верхняя карточка сама чуть отъезжает
+			// Подсказка: на сенсорном экране, пока ни разу не листали, — плашка «← Листай» и верхняя карточка сама чуть отъезжает
 			// влево и возвращается (виден краешек следующей); два раза, через паузу. Первый свайп — больше никогда.
 			const swipedKey = 'snowflake.swiped';
 			const hint = document.getElementById('swipeHint');
@@ -2474,7 +2578,8 @@
 					setTimeout(() => hint.hidden = true, 300);
 				}
 			};
-			if (matchMedia('(max-width: 700px)').matches && !localStorage.getItem(swipedKey)) {
+			// только сенсорный экран: с мышью стрелки на месте — подсказка про свайп ни к чему
+			if (matchMedia('(hover: none) and (pointer: coarse)').matches && !localStorage.getItem(swipedKey)) {
 				let times = 0;
 				const nudge = () => {
 					if (touch || settle || localStorage.getItem(swipedKey)) {
@@ -2557,7 +2662,7 @@
 			document.getElementById('cutsMore').addEventListener('click', () => stepCuts(1));
 			const stepSize = delta => {
 				const field = document.getElementById('size');
-				field.value = Math.min(+field.max, Math.max(+field.min, (+field.value || 18) + delta));
+				field.value = Math.min(+field.max, Math.max(+field.min, (+field.value || 20) + delta));
 				field.dispatchEvent(new Event('change'));
 			};
 			document.getElementById('sizeLess').addEventListener('click', () => stepSize(-1));
@@ -2590,13 +2695,21 @@
 			// так что сантиметр CSS-пикселя — диагональ в см на диагональ в пикселях
 			document.getElementById('diagonal').addEventListener('change', () => {
 				const inches = +document.getElementById('diagonal').value;
+				// по выбору — только рамка карты под этот монитор (видно, совпало ли); сохраняет «Готово»
 				if (inches > 0) {
 					const pixelCm = inches * 2.54 / Math.hypot(screen.width, screen.height);
-					remember(1 / (pixelCm * 96 / 2.54));
+					cardScale.value = 1 / (pixelCm * 96 / 2.54);
+					showCard();
 				}
 			});
 			document.getElementById('calibrated').addEventListener('click', () => remember(+cardScale.value));
-			document.getElementById('uncalibrated').addEventListener('click', () => remember(1));
+			document.getElementById('calibrationClose').addEventListener('click', () => dialog.close());
+			// сброс — только в окне (рамка карты и диагональ — как без калибровки); сохраняет «Готово»
+			document.getElementById('uncalibrated').addEventListener('click', () => {
+				cardScale.value = 1;
+				document.getElementById('diagonal').value = '';
+				showCard();
+			});
 			document.getElementById('debug').addEventListener('change', () => {
 				render();
 				front.key = cardKey({ seed, cuts: +document.getElementById('cuts').value });
@@ -2631,7 +2744,7 @@
 						return `<path d="${item.d}" transform="${i % 2 ? `rotate(${turn}) scale(-1, 1)` : `rotate(${turn})`}"/>`;
 					}).join('');
 					thumb.innerHTML = `<svg viewBox="-430 -430 860 860"><rect x="-430" y="-430" width="860" height="860" fill="#4d9ed9"/>`
-						+ `<g fill="white" stroke="white" stroke-width="2">${copies}</g></svg><button title="${t('delete')}">×</button>`;
+						+ `<g fill="white" stroke="white" stroke-width="2">${copies}</g></svg><button title="${t('delete')}"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>`;
 					thumb.addEventListener('click', () => {
 						document.getElementById('mode').value = item.mode;
 						document.getElementById('size').value = item.size;
@@ -2781,10 +2894,13 @@
 				shown.classList.add(open ? 'enter-right' : 'enter-left');
 				e.currentTarget.classList.toggle('on', open);
 				e.currentTarget.setAttribute('aria-pressed', open);
+				// в настройках шестерёнка не нужна — выход крестиком у заголовка
+				document.querySelector('.panel-head').hidden = open;
 			});
 			document.getElementById('mineButton').addEventListener('click', () => document.getElementById('mine').click());
 			document.getElementById('downloadButton').addEventListener('click', () => document.getElementById('download').click());
 			document.getElementById('calibrateButton').addEventListener('click', () => document.getElementById('calibrate').click());
+			document.getElementById('panelSettingsClose').addEventListener('click', () => document.getElementById('settingsButton').click());
 			// вид на синем: вся снежинка или один клин
 			document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
 				if ((b.dataset.view === 'wedge') !== document.getElementById('debug').checked) {
@@ -2792,7 +2908,62 @@
 				}
 			}));
 			document.getElementById('seedField').addEventListener('change', e => jump({ seed: Math.max(1, Math.floor(+e.target.value) || 1), cuts: requested }));
-			document.getElementById('seed').addEventListener('change', e => jump({ seed: Math.max(1, Math.floor(+e.target.value) || 1), cuts: requested }));
+			// Номер (телефон): тап по номеру на синем — лист снизу, как вырезы: значение, ползунок 1…999 999 и −/+ по
+			// одному; снежинка меняется сразу (пересчёт — раз в кадр, по последнему значению)
+			const numberSheet = document.getElementById('numberSheet');
+			const numberSlider = document.getElementById('numberSlider');
+			const numberValue = document.getElementById('numberValue');
+			function closeSheet(sheet) {
+				if (!sheet.open || sheet.classList.contains('closing')) {
+					return;
+				}
+				sheet.classList.add('closing');
+				setTimeout(() => {
+					sheet.classList.remove('closing');
+					sheet.close();
+				}, 250);
+			}
+			document.getElementById('number').addEventListener('click', () => {
+				numberSlider.value = seed;
+				numberValue.textContent = seed;
+				syncSteps();
+				numberSheet.showModal();
+				numberSlider.blur();
+			});
+			let numberPending = false;
+			numberSlider.addEventListener('input', () => {
+				numberValue.textContent = numberSlider.value;
+				syncSteps();
+				if (!numberPending) {
+					numberPending = true;
+					requestAnimationFrame(() => {
+						numberPending = false;
+						if (+numberSlider.value !== seed) {
+							jump({ seed: +numberSlider.value, cuts: requested });
+						}
+					});
+				}
+			});
+			const stepNumber = delta => {
+				const value = Math.min(lastNumber, Math.max(1, +numberSlider.value + delta));
+				if (value !== +numberSlider.value) {
+					numberSlider.value = value;
+					numberSlider.dispatchEvent(new Event('input'));
+				}
+			};
+			document.getElementById('numberLess').addEventListener('click', () => stepNumber(-1));
+			document.getElementById('numberMore').addEventListener('click', () => stepNumber(1));
+			document.getElementById('numberClose').addEventListener('click', () => closeSheet(numberSheet));
+			numberSheet.addEventListener('cancel', e => {
+				e.preventDefault();
+				closeSheet(numberSheet);
+			});
+			numberSheet.addEventListener('click', e => {
+				const r = numberSheet.getBoundingClientRect();
+				if (e.target === numberSheet && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) {
+					closeSheet(numberSheet);
+				}
+			});
 			// Обновление на сайте. GitHub Pages разрешает кешировать страницу 10 минут, а приложение с экрана «Домой»
 			// iOS держит в памяти и при открытии не перезагружает — новую версию было не увидеть. При запуске и при каждом
 			// возвращении в приложение — версия с сервера мимо кеша (cache: 'reload' заодно кладёт свежую страницу в кеш);
