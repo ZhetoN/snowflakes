@@ -2051,10 +2051,12 @@
 					+ `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
 				const pdf = parts;
 				const blob = new Blob(pdf, { type: 'application/pdf' });
-				// телефон (iPhone): системное «Поделиться» — «Сохранить в Файлы», «Напечатать»; скачивание по ссылке
-				// там открывает файл в браузере
+				// iPhone, iPad: системное «Поделиться» — «Сохранить в Файлы», «Напечатать»; скачивание по ссылке там
+				// открывает файл в браузере. Android скачивает нормально (в «Загрузки»), а в его «Поделиться» — только
+				// отправить в приложение: там — ссылкой, как на компьютере
 				const file = new File([blob], `snowflake-${seed}-${count}.pdf`, { type: 'application/pdf' });
-				if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+				const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+				if (apple && navigator.canShare?.({ files: [file] })) {
 					navigator.share({ files: [file] }).catch(() => {});
 					return;
 				}
