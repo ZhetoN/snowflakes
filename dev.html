@@ -18,13 +18,17 @@
 		<!-- счётчик посещений (GoatCounter, без cookies); с файла и localhost не считает -->
 		<script data-goatcounter="https://zheton.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 		<title data-t="title">Снежинка</title>
+		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
+		<meta name="version" content="55c1c5b-1796916398">
 		<style>
 			html, body {
 				height: 100%;
 			}
-			/* двойной тап по кнопкам не увеличивает страницу (touch-action не наследуется — на всё; у карточек — свой none) */
+			/* двойной тап по кнопкам не увеличивает страницу (touch-action не наследуется — на всё; у карточек — свой none);
+			   серый прямоугольник iOS при касании (ползунок, подписи, кнопки) — убран везде, у кнопок своё нажатие */
 			* {
 				touch-action: manipulation;
+				-webkit-tap-highlight-color: transparent;
 			}
 			/* квадрат 21 × 21 см (синий) по центру, стрелки по бокам на фоне окна; справа панель — настройки и сохранённые */
 			body {
@@ -67,7 +71,6 @@
 			}
 			button {
 				font: inherit;
-				-webkit-tap-highlight-color: transparent;
 			}
 			.step {
 				flex: none;
@@ -2790,7 +2793,45 @@
 			}));
 			document.getElementById('seedField').addEventListener('change', e => jump({ seed: Math.max(1, Math.floor(+e.target.value) || 1), cuts: requested }));
 			document.getElementById('seed').addEventListener('change', e => jump({ seed: Math.max(1, Math.floor(+e.target.value) || 1), cuts: requested }));
-			generate();
+			// Обновление на сайте. GitHub Pages разрешает кешировать страницу 10 минут, а приложение с экрана «Домой»
+			// iOS держит в памяти и при открытии не перезагружает — новую версию было не увидеть. При запуске и при каждом
+			// возвращении в приложение — версия с сервера мимо кеша (cache: 'reload' заодно кладёт свежую страницу в кеш);
+			// другая — перезагрузка на той же снежинке.
+			const version = document.querySelector('meta[name="version"]').content;
+			const resumeKey = 'snowflake.resume';
+			async function checkUpdate() {
+				if (version === 'dev') {
+					return;
+				}
+				try {
+					const page = await (await fetch(location.pathname, { cache: 'reload' })).text();
+					const fresh = /<meta name="version" content="([^"]*)">/.exec(page)?.[1];
+					// к одной версии — одна попытка: вдруг перезагрузка отдаст старую (кеш по дороге), не крутиться
+					if (fresh && fresh !== version && !touch && !settle && sessionStorage.getItem('snowflake.tried') !== fresh) {
+						sessionStorage.setItem('snowflake.tried', fresh);
+						sessionStorage.setItem(resumeKey, JSON.stringify({ seed, cuts: requested, wedge: document.getElementById('debug').checked }));
+						location.reload();
+					}
+				} catch {
+					// нет сети — работаем на том, что есть
+				}
+			}
+			document.addEventListener('visibilitychange', () => {
+				if (document.visibilityState === 'visible') {
+					checkUpdate();
+				}
+			});
+			const resume = JSON.parse(sessionStorage.getItem(resumeKey) ?? 'null');
+			sessionStorage.removeItem(resumeKey);
+			if (resume) {
+				if (resume.wedge !== document.getElementById('debug').checked) {
+					document.getElementById('wedgeTool').click();
+				}
+				jump({ seed: resume.seed, cuts: resume.cuts });
+			} else {
+				generate();
+			}
+			checkUpdate();
 		</script>
 	</body>
 </html>
