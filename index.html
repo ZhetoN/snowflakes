@@ -1561,6 +1561,10 @@
 			const sliderMax = 20;
 			const smallest = 1.7 * (sliderMax / 6) ** 1.4 * 1.6 ** 7;
 			let capacityKey = null;
+			// посчитанное: предел ползунка — по номеру, режиму и размеру; клин — ещё и по числу вырезов
+			// (генератор детерминирован: тот же ключ — тот же результат)
+			const capacities = new Map();
+			const shapes = new Map();
 			// сколько выставил человек: у другого контура предел другой, а выбор не теряется
 			let requested = 6;
 			function finest(count) {
@@ -1578,12 +1582,28 @@
 				const key = `${seed} ${modeName} ${centimeters}`;
 				if (key !== capacityKey) {
 					capacityKey = key;
-					slider.max = Math.max(1, finest(sliderMax).made);
+					if (!capacities.has(key)) {
+						capacities.set(key, Math.max(1, finest(sliderMax).made));
+					}
+					slider.max = capacities.get(key);
 				}
 				if (+slider.value !== Math.min(requested, +slider.max)) {
 					slider.value = Math.min(requested, +slider.max);
 				}
 				const count = +slider.value;
+				// уже считали (лежала в колоде, листали туда-обратно) — тот же клин без пересчёта
+				const shapeKey = `${key} ${count}`;
+				if (shapes.has(shapeKey)) {
+					poly = shapes.get(shapeKey);
+					document.getElementById('cutsValue').textContent = count;
+					if (draw) {
+						render();
+						front.key = cardKey({ seed, cuts: count });
+						syncMode();
+						syncSaved();
+					}
+					return;
+				}
 				rng = mulberry32(seed * 1009 + count * 31 + (modeName === 'lacy' ? 7 : 0));
 				// Размер подбирается проходами: крупные вырезы, не влезли — мельче шагом ×1,6; влезли — двумя делениями
 				// пополам между последним «не влезло» и «влезло» ищем крупнее. Пробный проход сдаётся после 400 неудач
@@ -1621,6 +1641,10 @@
 					best = finest(count);
 				}
 				poly = best;
+				if (shapes.size > 300) {
+					shapes.clear();
+				}
+				shapes.set(shapeKey, best);
 				document.getElementById('cutsValue').textContent = count;
 				if (draw) {
 					render();
@@ -1749,7 +1773,22 @@ ${t('template', { seed, count, size: centimeters }).map((line, i) => `		<text x=
 				shade(front, 0, false);
 				stack(front, back);
 			};
+			// Конец полёта (смена ролей, переход) — отложен до конца анимации; новое касание раньше — завершить сразу,
+			// иначе жест схватит улетающую карточку, а роли поменяются посреди него.
+			let settle = null;
+			let settleTimer = 0;
+			const later = (done, time) => {
+				settle = done;
+				settleTimer = setTimeout(finish, time);
+			};
+			function finish() {
+				clearTimeout(settleTimer);
+				const done = settle;
+				settle = null;
+				done?.();
+			}
 			view.addEventListener('touchstart', e => {
+				finish();
 				touch = e.touches.length === 1
 					? { x: e.touches[0].clientX, y: e.touches[0].clientY, time: performance.now(), dx: 0, horizontal: null, back: false }
 					: null;
@@ -1807,7 +1846,7 @@ ${t('template', { seed, count, size: centimeters }).map((line, i) => `		<text x=
 				if (putBack) {
 					shift(back, done ? 0 : -width, true);
 					shade(front, done ? 1 : 0, true);
-					setTimeout(() => {
+					later(() => {
 						if (done) {
 							// положили: вторая — теперь верхняя, на ней уже предыдущая
 							swap();
@@ -1824,7 +1863,7 @@ ${t('template', { seed, count, size: centimeters }).map((line, i) => `		<text x=
 					const away = 1.33 * flight;
 					shift(front, -1.1 * width, true, away);
 					shade(back, 0, true);
-					setTimeout(() => {
+					later(() => {
 						swap();
 						next();
 					}, away);
