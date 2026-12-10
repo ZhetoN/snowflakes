@@ -9,6 +9,9 @@
 		<meta name="mobile-web-app-capable" content="yes">
 		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 		<meta name="apple-mobile-web-app-title" content="Снежинки">
+		<!-- на сайте рядом лежат (site/ → публикация): манифест — приложение без панелей Safari, иконка -->
+		<link rel="manifest" href="manifest.webmanifest">
+		<link rel="apple-touch-icon" href="icon-180.png">
 		<title data-t="title">Снежинка</title>
 		<style>
 			html, body {
@@ -788,10 +791,10 @@
 					background: #4d9ed9;
 				}
 				/* карточки — всё синее; сверху под строкой состояния — тоже синее */
+				/* синее — с самого верха, под часами; номер и шестерёнка — ниже них */
 				#view {
 					flex: 1;
 					min-height: 0;
-					margin-top: env(safe-area-inset-top);
 				}
 				#panel {
 					position: relative;
@@ -830,11 +833,11 @@
 				#settingsOpen {
 					position: absolute;
 					z-index: 3;
-					top: 6px;
+					top: calc(6px + env(safe-area-inset-top));
 					right: 6px;
 				}
 				.pill {
-					top: 6px;
+					top: calc(6px + env(safe-area-inset-top));
 					left: 6px;
 				}
 				#saved {
