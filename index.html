@@ -19,7 +19,7 @@
 		<script data-goatcounter="https://zheton.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 		<title data-t="title">Снежинка</title>
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="3d749c5-1796918949">
+		<meta name="version" content="48dd308-1796921148">
 		<style>
 			html, body {
 				height: 100%;
@@ -354,6 +354,15 @@
 			}
 
 			/* лист номера: снежинка меняется сразу — фон под листом не темнеет, видно, что выбираешь */
+			.download-choice {
+				display: grid;
+				gap: 10px;
+				margin-top: 16px;
+			}
+			.download-choice .wide {
+				height: 48px;
+				font-size: 16px;
+			}
 			#numberSheet::backdrop {
 				background: transparent;
 			}
@@ -1026,6 +1035,16 @@
 				<button id="numberMore" class="step" data-label="next" aria-label="следующая"><svg viewBox="0 0 24 24" class="glyph"><path d="M6 12h12M12 6v12"/></svg></button>
 			</div>
 		</dialog>
+		<dialog id="downloadSheet" class="sheet">
+			<div class="gallery-head">
+				<span data-t="downloadTitle">Скачать</span>
+				<button id="downloadClose" class="close" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+			</div>
+			<div class="download-choice">
+				<button id="paperChoice" class="wide" data-t="paperChoice">Для бумаги</button>
+				<button id="printChoice" class="wide" data-t="printChoice">Для 3D-печати</button>
+			</div>
+		</dialog>
 		<dialog id="calibration">
 			<button id="calibrationClose" class="close" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
 			<div><span data-t="diagonal">Диагональ экрана:</span>
@@ -1139,6 +1158,7 @@
 					<div class="row"><span class="caption" data-t="numberCaption">Номер</span><input id="seedField" class="field" type="number" min="1" max="999999"></div>
 					<button id="saveButton" class="wide" data-t="saveButton">Сохранить</button>
 					<button id="downloadButton" class="wide" data-t="downloadButton">Скачать шаблон</button>
+					<button id="stlButton" class="wide" data-t="stlButton">Скачать для 3D-печати</button>
 					<button id="mineButton" class="wide" data-t="mineTitle">Мои снежинки</button>
 				</div>
 				<div class="row head"><span class="caption" data-t="cuts">Вырезы</span><span id="cutsValue" class="value"></span></div>
@@ -1179,7 +1199,7 @@
 				ru: {
 					title: 'Снежинка', diagonal: 'Диагональ экрана:', card: 'или приложи к экрану банковскую карту и подгони рамку ползунком',
 					done: 'Готово', reset: 'Сбросить', previous: 'предыдущая (←)', next: 'следующая (→)', wedge: 'один клин',
-					mine: 'мои снежинки', save: 'сохранить', download: 'скачать шаблон', language: 'Язык', numberTitle: 'Номер снежинки', screen: 'Экран', calibrateShort: 'Калибровать', settings: 'настройки', settingsTitle: 'Настройки', number: '№', numberCaption: 'Номер', saveButton: 'Сохранить', savedButton: 'Сохранено — убрать', downloadButton: 'Скачать шаблон', wedgeCaption: 'Один клин', viewAll: 'Снежинка', viewWedge: 'Один клин', swipeHint: 'Листай', wedgeShort: 'Клин', saveShort: 'Сохранить', downloadShort: 'Шаблон',
+					mine: 'мои снежинки', save: 'сохранить', download: 'скачать шаблон', language: 'Язык', numberTitle: 'Номер снежинки', screen: 'Экран', calibrateShort: 'Калибровать', settings: 'настройки', settingsTitle: 'Настройки', number: '№', numberCaption: 'Номер', saveButton: 'Сохранить', savedButton: 'Сохранено — убрать', downloadButton: 'Скачать шаблон', stlButton: 'Скачать для 3D-печати', downloadTitle: 'Скачать', paperChoice: 'Шаблон для бумаги', printChoice: 'Модель для 3D-печати', wedgeCaption: 'Один клин', viewAll: 'Снежинка', viewWedge: 'Один клин', swipeHint: 'Листай', wedgeShort: 'Клин', saveShort: 'Сохранить', downloadShort: 'Шаблон',
 					cuts: 'Вырезы', fewerCuts: 'меньше вырезов', moreCuts: 'больше вырезов', simple: 'Простые', lacy: 'Узорные',
 					size: 'Размер', smaller: 'меньше', bigger: 'больше', cm: 'см', calibrate: 'Калибровать экран',
 					mineTitle: 'Мои снежинки', close: 'закрыть', empty: 'Пока пусто — сохраняй закладкой на снежинке.', delete: 'удалить',
@@ -1195,7 +1215,7 @@
 				lv: {
 					title: 'Sniegpārsla', diagonal: 'Ekrāna diagonāle:', card: 'vai pieliec ekrānam bankas karti un pielāgo rāmi ar slīdni',
 					done: 'Gatavs', reset: 'Atiestatīt', previous: 'iepriekšējā (←)', next: 'nākamā (→)', wedge: 'viens ķīlis',
-					mine: 'manas sniegpārslas', save: 'saglabāt', download: 'lejupielādēt šablonu', language: 'Valoda', numberTitle: 'Sniegpārslas numurs', screen: 'Ekrāns', calibrateShort: 'Kalibrēt', settings: 'iestatījumi', settingsTitle: 'Iestatījumi', number: 'Nr.', numberCaption: 'Numurs', saveButton: 'Saglabāt', savedButton: 'Saglabāts — noņemt', downloadButton: 'Lejupielādēt šablonu', wedgeCaption: 'Viens ķīlis', viewAll: 'Sniegpārsla', viewWedge: 'Viens ķīlis', swipeHint: 'Velc', wedgeShort: 'Ķīlis', saveShort: 'Saglabāt', downloadShort: 'Šablons',
+					mine: 'manas sniegpārslas', save: 'saglabāt', download: 'lejupielādēt šablonu', language: 'Valoda', numberTitle: 'Sniegpārslas numurs', screen: 'Ekrāns', calibrateShort: 'Kalibrēt', settings: 'iestatījumi', settingsTitle: 'Iestatījumi', number: 'Nr.', numberCaption: 'Numurs', saveButton: 'Saglabāt', savedButton: 'Saglabāts — noņemt', downloadButton: 'Lejupielādēt šablonu', stlButton: 'Lejupielādēt 3D drukai', downloadTitle: 'Lejupielādēt', paperChoice: 'Šablons papīram', printChoice: 'Modelis 3D drukai', wedgeCaption: 'Viens ķīlis', viewAll: 'Sniegpārsla', viewWedge: 'Viens ķīlis', swipeHint: 'Velc', wedgeShort: 'Ķīlis', saveShort: 'Saglabāt', downloadShort: 'Šablons',
 					cuts: 'Iegriezumi', fewerCuts: 'mazāk iegriezumu', moreCuts: 'vairāk iegriezumu', simple: 'Vienkāršas', lacy: 'Mežģīņu',
 					size: 'Izmērs', smaller: 'mazāk', bigger: 'vairāk', cm: 'cm', calibrate: 'Kalibrēt ekrānu',
 					mineTitle: 'Manas sniegpārslas', close: 'aizvērt', empty: 'Pagaidām tukšs — saglabā ar grāmatzīmi uz sniegpārslas.', delete: 'dzēst',
@@ -1211,7 +1231,7 @@
 				en: {
 					title: 'Snowflake', diagonal: 'Screen diagonal:', card: 'or hold a bank card to the screen and fit the frame with the slider',
 					done: 'Done', reset: 'Reset', previous: 'previous (←)', next: 'next (→)', wedge: 'one wedge',
-					mine: 'my snowflakes', save: 'save', download: 'download template', language: 'Language', numberTitle: 'Snowflake number', screen: 'Screen', calibrateShort: 'Calibrate', settings: 'settings', settingsTitle: 'Settings', number: 'No.', numberCaption: 'Number', saveButton: 'Save', savedButton: 'Saved — remove', downloadButton: 'Download template', wedgeCaption: 'One wedge', viewAll: 'Snowflake', viewWedge: 'One wedge', swipeHint: 'Swipe', wedgeShort: 'Wedge', saveShort: 'Save', downloadShort: 'Template',
+					mine: 'my snowflakes', save: 'save', download: 'download template', language: 'Language', numberTitle: 'Snowflake number', screen: 'Screen', calibrateShort: 'Calibrate', settings: 'settings', settingsTitle: 'Settings', number: 'No.', numberCaption: 'Number', saveButton: 'Save', savedButton: 'Saved — remove', downloadButton: 'Download template', stlButton: 'Download for 3D printing', downloadTitle: 'Download', paperChoice: 'Paper template', printChoice: '3D printing model', wedgeCaption: 'One wedge', viewAll: 'Snowflake', viewWedge: 'One wedge', swipeHint: 'Swipe', wedgeShort: 'Wedge', saveShort: 'Save', downloadShort: 'Template',
 					cuts: 'Cuts', fewerCuts: 'fewer cuts', moreCuts: 'more cuts', simple: 'Simple', lacy: 'Lacy',
 					size: 'Size', smaller: 'smaller', bigger: 'bigger', cm: 'cm', calibrate: 'Calibrate screen',
 					mineTitle: 'My snowflakes', close: 'close', empty: 'Nothing yet — save one with the bookmark on the snowflake.', delete: 'delete',
@@ -2258,12 +2278,13 @@
 				write(`xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
 					+ offsets.map(o => `${String(o).padStart(10, '0')} 00000 n \n`).join('')
 					+ `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
-				const pdf = parts;
-				const blob = new Blob(pdf, { type: 'application/pdf' });
+				saveFile(new Blob(parts, { type: 'application/pdf' }), `snowflake-${seed}-${count}.pdf`);
+			}
+			function saveFile(blob, name) {
 				// iPhone, iPad: системное «Поделиться» — «Сохранить в Файлы», «Напечатать»; скачивание по ссылке там
 				// открывает файл в браузере. Android скачивает нормально (в «Загрузки»), а в его «Поделиться» — только
 				// отправить в приложение: там — ссылкой, как на компьютере
-				const file = new File([blob], `snowflake-${seed}-${count}.pdf`, { type: 'application/pdf' });
+				const file = new File([blob], name, { type: blob.type });
 				const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 				if (apple && navigator.canShare?.({ files: [file] })) {
 					navigator.share({ files: [file] }).catch(() => {});
@@ -2271,9 +2292,108 @@
 				}
 				const link = document.createElement('a');
 				link.href = URL.createObjectURL(blob);
-				link.download = `snowflake-${seed}-${count}.pdf`;
+				link.download = name;
 				link.click();
 				setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+			}
+
+			// Модель для 3D-печати (STL, мм): снежинка в размер с ползунка, толщиной 3 мм. Тело собирается из 12 клиньев
+			// без пересчёта объединения: зеркальные клинья совпадают вершина в вершину по линиям сгиба, так что верх и
+			// низ — треугольники клиньев, а стенки — только по вырезанным краям (рёбра, лежащие на сгибе, внутренние).
+			const stlThickness = 3;
+			function meshTriangles() {
+				const mm = centimeters * 10 / 800;  // мм на единицу клина
+				const n = poly.length;
+				// ушная обрезка: клин — простой многоугольник; ухо нулевой площади (вершина на прямой) режется только
+				// если других нет — тогда без треугольника, но вершина остаётся в соседних
+				const cross = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+				let area = 0;
+				poly.forEach((p, i) => { const q = poly[(i + 1) % n]; area += p.x * q.y - q.x * p.y; });
+				const sign = Math.sign(area);
+				const inside = (p, a, b, c) => sign * cross(a, b, p) > 1e-9 && sign * cross(b, c, p) > 1e-9 && sign * cross(c, a, p) > 1e-9;
+				const left = poly.map((_, i) => i);
+				const flat = [];
+				let guard = n * n;
+				while (left.length > 3 && guard-- > 0) {
+					let cut = -1;
+					for (const strict of [true, false]) {
+						for (let k = 0; k < left.length && cut < 0; k++) {
+							const [a, b, c] = [-1, 0, 1].map(d => poly[left[(k + d + left.length) % left.length]]);
+							const turn = sign * cross(a, b, c);
+							if (strict ? turn <= 1e-9 : turn < -1e-9) {
+								continue;
+							}
+							if (left.every(i => [a, b, c].includes(poly[i]) || !inside(poly[i], a, b, c))) {
+								cut = k;
+								if (turn > 1e-9) {
+									flat.push([-1, 0, 1].map(d => left[(k + d + left.length) % left.length]));
+								}
+							}
+						}
+						if (cut >= 0) {
+							break;
+						}
+					}
+					if (cut < 0) {
+						break;
+					}
+					left.splice(cut, 1);
+				}
+				if (left.length === 3 && sign * cross(...left.map(i => poly[i])) > 1e-9) {
+					flat.push([...left]);
+				}
+				// рёбра по сгибу (лучи 0° и 30°) — внутренние
+				const t = Math.tan(rad(angle));
+				const onRay0 = p => Math.abs(p.x) < 1e-6;
+				const onRay1 = p => Math.abs(p.x + p.y * t) < 1e-6;
+				const walls = [];
+				poly.forEach((p, i) => {
+					const q = poly[(i + 1) % n];
+					if (!(onRay0(p) && onRay0(q)) && !(onRay1(p) && onRay1(q))) {
+						walls.push([i, (i + 1) % n]);
+					}
+				});
+				// клин → 12 копий (как на экране: поворот, через одну — зеркально), y вверх, мм
+				const triangles = [];
+				for (let copy = 0; copy < sides * 2; copy++) {
+					const turn = rad(Math.floor(copy / 2) * 360 / sides);
+					const mirror = copy % 2 ? -1 : 1;
+					const place = (p, z) => {
+						const x = p.x * mirror, y = p.y;
+						return [(x * Math.cos(turn) - y * Math.sin(turn)) * mm, -(x * Math.sin(turn) + y * Math.cos(turn)) * mm, z];
+					};
+					// обход наружу: верх — против часовой, если смотреть сверху (y вверх переворачивает, зеркало — ещё раз)
+					const flip = sign * mirror < 0;
+					for (const [a, b, c] of flat) {
+						const top = [a, b, c].map(i => place(poly[i], stlThickness));
+						const bottom = [a, b, c].map(i => place(poly[i], 0));
+						triangles.push(flip ? top : top.reverse(), flip ? bottom.reverse() : bottom);
+					}
+					for (const [a, b] of walls) {
+						const [a0, b0, a1, b1] = [place(poly[a], 0), place(poly[b], 0), place(poly[a], stlThickness), place(poly[b], stlThickness)];
+						triangles.push(...(flip ? [[a0, b0, b1], [a0, b1, a1]] : [[b0, a0, a1], [b0, a1, b1]]));
+					}
+				}
+				return triangles;
+			}
+			function downloadStl() {
+				const triangles = meshTriangles();
+				const buffer = new ArrayBuffer(84 + triangles.length * 50);
+				const view = new DataView(buffer);
+				const count = document.getElementById("cuts").value;
+				const name = `snowflake ${seed} ${count} ${centimeters}cm`;
+				for (let i = 0; i < Math.min(80, name.length); i++) {
+					view.setUint8(i, name.charCodeAt(i) & 0x7f);
+				}
+				view.setUint32(80, triangles.length, true);
+				triangles.forEach(([a, b, c], k) => {
+					const o = 84 + k * 50;
+					const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+					const nrm = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+					const len = Math.hypot(...nrm) || 1;
+					[...nrm.map(x => x / len), ...a, ...b, ...c].forEach((x, j) => view.setFloat32(o + j * 4, x, true));
+				});
+				saveFile(new Blob([buffer], { type: 'model/stl' }), `snowflake-${seed}-${count}.stl`);
 			}
 
 			// мышь над квадратом (а не над серым вокруг) — показать стрелки
@@ -2715,7 +2835,11 @@
 				front.key = cardKey({ seed, cuts: +document.getElementById('cuts').value });
 				prepare();   // и следующую — в том же виде
 			});
-			document.getElementById('download').addEventListener('click', download);
+			// телефон: «Шаблон» — выбор: для бумаги или для 3D-печати (лист снизу); на компьютере — отдельные кнопки
+			document.getElementById('download').addEventListener('click', () => {
+				theme(dimmed);
+				downloadSheet.showModal();
+			});
 
 			// Сохранённые варианты — в браузере (localStorage): номер, вырезы, режим, размер и контур клина для миниатюры
 			const savedKey = 'snowflake.saved';
@@ -2898,7 +3022,8 @@
 				document.querySelector('.panel-head').hidden = open;
 			});
 			document.getElementById('mineButton').addEventListener('click', () => document.getElementById('mine').click());
-			document.getElementById('downloadButton').addEventListener('click', () => document.getElementById('download').click());
+			document.getElementById('downloadButton').addEventListener('click', download);
+			document.getElementById('stlButton').addEventListener('click', downloadStl);
 			document.getElementById('calibrateButton').addEventListener('click', () => document.getElementById('calibrate').click());
 			document.getElementById('panelSettingsClose').addEventListener('click', () => document.getElementById('settingsButton').click());
 			// вид на синем: вся снежинка или один клин
@@ -2918,6 +3043,7 @@
 					return;
 				}
 				sheet.classList.add('closing');
+				theme(blue);
 				setTimeout(() => {
 					sheet.classList.remove('closing');
 					sheet.close();
@@ -2954,6 +3080,27 @@
 			document.getElementById('numberLess').addEventListener('click', () => stepNumber(-1));
 			document.getElementById('numberMore').addEventListener('click', () => stepNumber(1));
 			document.getElementById('numberClose').addEventListener('click', () => closeSheet(numberSheet));
+			const downloadSheet = document.getElementById('downloadSheet');
+			// сначала файл (iPhone даёт «Поделиться» только прямо по нажатию), потом лист уезжает
+			document.getElementById('paperChoice').addEventListener('click', () => {
+				download();
+				closeSheet(downloadSheet);
+			});
+			document.getElementById('printChoice').addEventListener('click', () => {
+				downloadStl();
+				closeSheet(downloadSheet);
+			});
+			document.getElementById('downloadClose').addEventListener('click', () => closeSheet(downloadSheet));
+			downloadSheet.addEventListener('cancel', e => {
+				e.preventDefault();
+				closeSheet(downloadSheet);
+			});
+			downloadSheet.addEventListener('click', e => {
+				const r = downloadSheet.getBoundingClientRect();
+				if (e.target === downloadSheet && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) {
+					closeSheet(downloadSheet);
+				}
+			});
 			numberSheet.addEventListener('cancel', e => {
 				e.preventDefault();
 				closeSheet(numberSheet);
