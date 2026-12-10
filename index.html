@@ -1043,7 +1043,7 @@
 					thumb: x => `№ ${x.seed}, ${x.cuts} вырезов, ${x.size} см`,
 					print: {
 						title: x => `Снежинка № ${x.seed} · ${x.count} ${plural(x.count, 'вырез', 'выреза', 'вырезов')} · ${x.size} см`,
-						scale: 'Печатать в масштабе 100 % (не «по размеру страницы»).',
+						scale: 'Печатать в масштабе 100 %.',
 						cut: 'Отрезать квадрат по пунктиру',
 						steps: ['Согнуть пополам назад', 'Ещё раз пополам назад', 'Угол — на треть назад по линии',
 							'Ещё на треть назад, в ту же сторону', 'Вырезать заштрихованное через все слои', 'Развернуть'],
@@ -1059,7 +1059,7 @@
 					thumb: x => `Nr. ${x.seed}, ${x.cuts} iegriezumi, ${x.size} cm`,
 					print: {
 						title: x => `Sniegpārsla Nr. ${x.seed} · ${x.count} ${x.count % 10 === 1 && x.count % 100 !== 11 ? 'iegriezums' : 'iegriezumi'} · ${x.size} cm`,
-						scale: 'Drukāt mērogā 100 % (nevis «ietilpināt lapā»).',
+						scale: 'Drukāt mērogā 100 %.',
 						cut: 'Nogriezt kvadrātu pa raustīto līniju',
 						steps: ['Pārlocīt uz pusēm uz aizmuguri', 'Vēlreiz uz pusēm uz aizmuguri', 'Stūri — trešdaļā uz aizmuguri pa līniju',
 							'Vēlreiz trešdaļā uz aizmuguri, uz to pašu pusi', 'Izgriezt iesvītroto caur visām kārtām', 'Atlocīt'],
@@ -1075,7 +1075,7 @@
 					thumb: x => `No. ${x.seed}, ${x.cuts} cuts, ${x.size} cm`,
 					print: {
 						title: x => `Snowflake No. ${x.seed} · ${x.count} ${x.count === 1 ? 'cut' : 'cuts'} · ${x.size} cm`,
-						scale: 'Print at 100 % scale (not “fit to page”).',
+						scale: 'Print at 100 % scale.',
 						cut: 'Cut the square off along the dashed line',
 						steps: ['Fold in half, backwards', 'Fold in half again, backwards', 'Fold the corner a third back along the line',
 							'Fold another third back, the same way', 'Cut away the hatched part through all layers', 'Unfold'],
