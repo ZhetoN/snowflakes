@@ -1754,7 +1754,7 @@
 			// клин напечатан на нём. Снизу — шаги картинками, без текста (кириллица в PDF без встроенного шрифта не пишется).
 			// Текст для PDF — картинкой-маской 600 dpi: браузер рисует его своим шрифтом (кириллица, латышские буквы),
 			// в PDF он печатается цветом заливки, фон прозрачный. Шрифт в PDF не встраивается.
-			async function textMask(lines, size, width, align = 'center', weight = 400) {
+			function textMask(lines, size, width, align = 'center', weight = 400) {
 				const k = 600 / 72;                  // точек на пункт
 				const line = size * 1.25;
 				const font = `${weight} ${size * k}px system-ui, -apple-system, Helvetica, Arial, sans-serif`;
@@ -1793,11 +1793,12 @@
 						}
 					}
 				}
-				const data = new Uint8Array(await new Response(new Blob([bits]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
-				return { pixels: [canvas.width, canvas.height], width: canvas.width / k, height: canvas.height / k, data };
+				// без сжатия: сжатие в браузере асинхронное, а после ожидания iPhone уже не считает это нажатием —
+				// «Поделиться» не открывается
+				return { pixels: [canvas.width, canvas.height], width: canvas.width / k, height: canvas.height / k, data: bits };
 			}
 
-			async function download() {
+			function download() {
 				const pt = 72 / 2.54;                 // пунктов в сантиметре
 				const W = 21 * pt;                    // A4: 21 × 29,7 см
 				const H = 29.7 * pt;
@@ -2002,17 +2003,17 @@
 				const count = +document.getElementById('cuts').value;
 				const words = t('print');
 				const masks = [];
-				const place = async (lines, size, x, top, width, { align = 'center', weight = 400, gray = 0.2 } = {}) => {
-					const mask = await textMask(lines, size, width, align, weight);
+				const place = (lines, size, x, top, width, { align = 'center', weight = 400, gray = 0.2 } = {}) => {
+					const mask = textMask(lines, size, width, align, weight);
 					masks.push(mask);
 					out(`q ${gray} g ${n(mask.width)} 0 0 ${n(mask.height)} ${n(x)} ${n(top - mask.height)} cm /T${masks.length} Do Q`);
 				};
-				await place([words.cut], 8, 42, cutY - 4, 300, { align: 'left', gray: 0.35 });
-				await place([words.title({ seed, count, size: centimeters })], 12, 28, cutY - 22, W - 56, { align: 'left', weight: 600 });
-				await place([words.scale], 8.5, 28, cutY - 40, W - 56, { align: 'left', gray: 0.35 });
+				place([words.cut], 8, 42, cutY - 4, 300, { align: 'left', gray: 0.35 });
+				place([words.title({ seed, count, size: centimeters })], 12, 28, cutY - 22, W - 56, { align: 'left', weight: 600 });
+				place([words.scale], 8.5, 28, cutY - 40, W - 56, { align: 'left', gray: 0.35 });
 				for (const [index, caption] of words.steps.entries()) {
 					const left = 28 + index * (slot + gap);
-					await place([caption], 8, left + slot / 2 - (slot + gap - 6) / 2, 62, slot + gap - 6);
+					place([caption], 8, left + slot / 2 - (slot + gap - 6) / 2, 62, slot + gap - 6);
 				}
 
 				// --- сборка PDF: каталог, страницы, страница, содержимое, два шрифта из стандартных, тексты-маски
@@ -2026,7 +2027,7 @@
 					'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
 					'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>',
 					...masks.map(m => [`<< /Type /XObject /Subtype /Image /Width ${m.pixels[0]} /Height ${m.pixels[1]} /ImageMask true `
-						+ `/Decode [1 0] /Filter /FlateDecode /Length ${m.data.length} >>\nstream\n`, m.data, '\nendstream']),
+						+ `/Decode [1 0] /Length ${m.data.length} >>\nstream\n`, m.data, '\nendstream']),
 				];
 				// части — строки (ASCII) и байты сжатых масок; смещения — в байтах
 				const parts = [];
@@ -2050,6 +2051,13 @@
 					+ `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
 				const pdf = parts;
 				const blob = new Blob(pdf, { type: 'application/pdf' });
+				// телефон (iPhone): системное «Поделиться» — «Сохранить в Файлы», «Напечатать»; скачивание по ссылке
+				// там открывает файл в браузере
+				const file = new File([blob], `snowflake-${seed}-${count}.pdf`, { type: 'application/pdf' });
+				if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+					navigator.share({ files: [file] }).catch(() => {});
+					return;
+				}
 				const link = document.createElement('a');
 				link.href = URL.createObjectURL(blob);
 				link.download = `snowflake-${seed}-${count}.pdf`;
