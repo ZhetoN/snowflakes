@@ -19,7 +19,7 @@
 		<script data-goatcounter="https://zheton.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 		<title data-t="title">Снежинка</title>
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="7efb216-1796918626">
+		<meta name="version" content="7efb216-1796918719">
 		<style>
 			html, body {
 				height: 100%;
@@ -99,6 +99,11 @@
 			}
 			.step:active {
 				background: #dbe7f2;
+			}
+			.step:disabled {
+				opacity: 0.35;
+				cursor: default;
+				pointer-events: none;
 			}
 			/* закрыть — везде одинаково: × без подложки; под палец 44 px, на компьютере компактно, подсветка при наведении */
 			.close {
@@ -215,13 +220,16 @@
 				font-size: 16px;
 				color: #1f3f5c;
 			}
+			/* ширина — ровно две цифры: лишнее место в поле сдвигало «20 см» вправо от середины между − и + */
 			#size {
-				width: 2.2em;
+				width: 2ch;
+				padding: 0;
 				border: none;
 				background: transparent;
 				font: 600 18px system-ui, sans-serif;
+				font-variant-numeric: tabular-nums;
 				color: #1f3f5c;
-				text-align: right;
+				text-align: center;
 				-moz-appearance: textfield;
 			}
 			#size::-webkit-inner-spin-button {
@@ -1278,6 +1286,19 @@
 				centimeters = Math.min(20, Math.max(5, +document.getElementById('size').value || 20));
 				minThickness = 2 / (centimeters * 10 / 800);
 				layout();
+				syncSteps();
+			}
+			// − / + на пределе (вырезы, размер, номер) — неактивны
+			function syncSteps() {
+				const limits = [['cutsLess', 'cutsMore', 'cuts'], ['sizeLess', 'sizeMore', 'size'], ['numberLess', 'numberMore', 'numberSlider']];
+				for (const [less, more, id] of limits) {
+					const field = document.getElementById(id);
+					if (!field) {
+						continue;
+					}
+					document.getElementById(less).disabled = +field.value <= +field.min;
+					document.getElementById(more).disabled = +field.value >= +field.max;
+				}
 			}
 
 			// Карточки колоды: в каждой свой клин (wedge-a / wedge-b), фон-квадрат и снежинка с тенью
@@ -1675,6 +1696,7 @@
 				slider.max = state.max;
 				slider.value = state.value;
 				document.getElementById('cutsValue').textContent = state.label;
+				syncSteps();
 			}
 			let preparing = 0;
 			function prepare() {
@@ -1750,6 +1772,7 @@
 				if (shapes.has(shapeKey)) {
 					poly = shapes.get(shapeKey);
 					document.getElementById('cutsValue').textContent = count;
+					syncSteps();
 					if (draw) {
 						present(count);
 					}
@@ -1797,6 +1820,7 @@
 				}
 				shapes.set(shapeKey, best);
 				document.getElementById('cutsValue').textContent = count;
+				syncSteps();
 				if (draw) {
 					present(count);
 				}
@@ -2901,12 +2925,14 @@
 			document.getElementById('number').addEventListener('click', () => {
 				numberSlider.value = seed;
 				numberValue.textContent = seed;
+				syncSteps();
 				numberSheet.showModal();
 				numberSlider.blur();
 			});
 			let numberPending = false;
 			numberSlider.addEventListener('input', () => {
 				numberValue.textContent = numberSlider.value;
+				syncSteps();
 				if (!numberPending) {
 					numberPending = true;
 					requestAnimationFrame(() => {
