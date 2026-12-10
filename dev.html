@@ -1526,7 +1526,7 @@
 			// на общих переменных, потом они возвращаются как были. Уже нарисованную — не перерисовывать.
 			// вид (вся снежинка / один клин) — тоже часть картинки: следующая рисуется сразу в нём
 			const cardKey = item => `${item.seed} ${item.cuts} ${document.getElementById('mode').value} ${centimeters} ${document.getElementById('debug').checked}`;
-			function drawInto(card, item) {
+			let drawInto = function (card, item) {
 				const key = cardKey(item);
 				if (card.key === key) {
 					return;
@@ -2084,6 +2084,43 @@
 			// Колода: свайп влево снимает верхнюю (едет за пальцем, под ней — следующая), вправо — кладёт обратно
 			// предыдущую (въезжает сверху за пальцем). Отпустил дальше трети ширины или резко — сделано, иначе — назад.
 			// Вертикальный жест — прокрутка страницы.
+			// Замер на телефоне (?fps в адресе): кадры за полёт карточки, самая длинная пауза между кадрами, время
+			// расчёта последней снежинки — строкой сверху
+			const meter = new URLSearchParams(location.search).has('fps') ? document.createElement('div') : null;
+			let computeTime = 0;
+			if (meter) {
+				meter.style.cssText = 'position: fixed; z-index: 99; top: calc(env(safe-area-inset-top) + 50px); left: 8px; right: 8px; '
+					+ 'padding: 6px 8px; border-radius: 8px; background: rgba(0, 0, 0, 0.6); color: white; font: 12px ui-monospace, monospace; pointer-events: none';
+				meter.textContent = 'fps: свайпни';
+				document.body.appendChild(meter);
+				const original = drawInto;
+				drawInto = (card, item) => {
+					const t0 = performance.now();
+					original(card, item);
+					const spent = performance.now() - t0;
+					if (spent > 1) {
+						computeTime = spent;
+					}
+				};
+			}
+			const measure = (label, time) => {
+				if (!meter) {
+					return;
+				}
+				const frames = [];
+				const start = performance.now();
+				const tick = now => {
+					frames.push(now);
+					if (now - start < time + 50) {
+						requestAnimationFrame(tick);
+					} else {
+						const gaps = frames.slice(1).map((t, i) => t - frames[i]);
+						meter.textContent = `${label}: ${frames.length} кадров за ${Math.round(now - start)} мс, `
+							+ `макс. пауза ${Math.round(Math.max(0, ...gaps))} мс; расчёт снежинки ${Math.round(computeTime)} мс`;
+					}
+				};
+				requestAnimationFrame(tick);
+			};
 			let touch = null;
 			// Всё, что меняется в жесте, — только сдвиг и прозрачность слоёв: их двигает видеокарта без перерисовки.
 			// Фильтры (тень, затемнение) на SVG во весь экран телефон перерисовывал каждый кадр — от анимации
@@ -2183,6 +2220,7 @@
 				const done = Math.abs(dx) > width / 3 || (Math.abs(dx) > 30 && Math.abs(dx) / (performance.now() - time) > 0.5);
 				if (putBack) {
 					shift(back, done ? 0 : -width, true);
+					measure('назад', flight);
 					shade(front, done ? 1 : 0, true);
 					later(() => {
 						if (done) {
@@ -2200,6 +2238,7 @@
 					// улетает только до края (чтобы скрылась) и не быстрее, чем возвращается: путь дальше — время дольше
 					const away = 1.33 * flight;
 					shift(front, -1.1 * width, true, away);
+					measure('вперёд', away);
 					shade(back, 0, true);
 					later(() => {
 						swap();
