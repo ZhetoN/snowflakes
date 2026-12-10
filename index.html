@@ -4,12 +4,13 @@
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 		<meta name="theme-color" content="#4d9ed9">
-		<!-- «На экран Домой» (iPhone): открывается как приложение — без панелей Safari. Строка статуса — отдельно
-		     (default, цвет — theme-color): с black-translucent (страница под часами) iOS отдавала странице окно короче
-		     экрана на строку статуса, а снизу оставалась её полоса -->
+		<!-- «На экран Домой» (iPhone): открывается как приложение — без панелей Safari, синее под часами.
+		     iOS 26 в этом режиме даёт странице высоту (100%, dvh, fixed) короче экрана на строку статуса — снизу полоса;
+		     лечится 100lvh у корня без fixed (fixed обрезается по короткому окну), только в режиме приложения.
+		     default вместо black-translucent низ чинит, но строка статуса — не наша (белая) -->
 		<meta name="apple-mobile-web-app-capable" content="yes">
 		<meta name="mobile-web-app-capable" content="yes">
-		<meta name="apple-mobile-web-app-status-bar-style" content="default">
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 		<meta name="apple-mobile-web-app-title" content="Snowflakes">
 		<!-- на сайте рядом лежат (site/ → публикация): манифест — приложение без панелей Safari, иконка -->
 		<link rel="manifest" href="manifest.webmanifest">
@@ -862,6 +863,16 @@
 			@media (hover: none) {
 				.arrow {
 					display: none;
+				}
+			}
+			/* с домашнего экрана: высота — весь экран (100lvh), без fixed — см. комментарий у метатегов */
+			@media (max-width: 700px) and (display-mode: standalone) {
+				html, body {
+					height: 100lvh;
+				}
+				body {
+					position: relative;
+					inset: auto;
 				}
 			}
 		</style>
