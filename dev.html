@@ -19,7 +19,7 @@
 		<script data-goatcounter="https://zheton.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 		<title data-t="title">Снежинка</title>
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="7efb216-1796917585">
+		<meta name="version" content="7efb216-1796917765">
 		<style>
 			html, body {
 				height: 100%;
@@ -978,7 +978,7 @@
 				<span data-t="numberTitle">Номер снежинки</span>
 				<button id="numberClose" class="step" data-label="close" aria-label="закрыть">×</button>
 			</div>
-			<input id="numberField" class="field" type="number" inputmode="numeric" enterkeyhint="go" min="1">
+			<input id="numberField" class="field" type="number" inputmode="numeric" enterkeyhint="go" min="1" max="999999">
 			<button id="numberGo" class="wide primary" data-t="numberGo">Открыть</button>
 		</dialog>
 		<dialog id="calibration">
@@ -1091,7 +1091,7 @@
 			<div id="controls">
 				<!-- компьютер: всё здесь, на синем только стрелки; телефон: это — иконками в строке действий и в настройках -->
 				<div class="desktop">
-					<div class="row"><span class="caption" data-t="numberCaption">Номер</span><input id="seedField" class="field" type="number" min="1"></div>
+					<div class="row"><span class="caption" data-t="numberCaption">Номер</span><input id="seedField" class="field" type="number" min="1" max="999999"></div>
 					<button id="saveButton" class="wide" data-t="saveButton">Сохранить</button>
 					<button id="downloadButton" class="wide" data-t="downloadButton">Скачать шаблон</button>
 					<button id="mineButton" class="wide" data-t="mineTitle">Мои снежинки</button>
@@ -1600,15 +1600,16 @@
 
 			let seed = 0;
 
-			// «Ещё» — новый номер и число вырезов; номер задаёт наружный обрез, число вырезов и режим режут его заново
-			// Листать как карусель: вправо — новая случайная (и число вырезов — от простых до кружевных) или вперёд
-			// по уже показанным, если листали назад; влево — назад по показанным.
-			const history = [];
-			let place = -1;
+			// Номер задаёт наружный обрез, число вырезов и режим режут его заново. Листать — по номерам: вперёд +1,
+			// назад −1 (соседние номера — совсем разные снежинки, так что это та же «случайность», зато номер понятен
+			// и листает от набранного); число вырезов при листании — какое на ползунке.
+			const lastNumber = 999999;
+			const nextItem = () => ({ seed: seed % lastNumber + 1, cuts: requested });
+			const prevItem = () => seed > 1 ? { seed: seed - 1, cuts: requested } : null;
 			function visit(item) {
 				requested = item.cuts;
-				show(item.seed);
-				document.getElementById('prev').disabled = place <= 0;
+				show(Math.min(lastNumber, Math.max(1, item.seed)));   // номера 1…999 999
+				document.getElementById('prev').disabled = seed <= 1;
 				// колода: следующую — во вторую карточку, под верхнюю, когда браузер свободен
 				prepare();
 			}
@@ -1642,40 +1643,19 @@
 				clearTimeout(preparing);
 				preparing = setTimeout(() => drawInto(back, nextItem()), 50);
 			}
-			// перейти к снежинке (новой, по номеру, из сохранённых) — в историю после текущей
-			function jump(item) {
-				if (place >= 0) {
-					history[place].cuts = requested;
-				}
-				history.splice(place + 1);
-				history.push(item);
-				place = history.length - 1;
-				visit(item);
-			}
-			// следующая новая — выбрана заранее, чтобы лежать в колоде под верхней
-			const randomItem = () => ({ seed: 1 + Math.floor(Math.random() * 999999), cuts: 3 + Math.floor(Math.random() * 13) });
-			let upcoming = randomItem();
+			// перейти к снежинке (по номеру, из сохранённых)
+			const jump = visit;
+			// первая при открытии — случайный номер
 			function generate() {
-				const item = upcoming;
-				upcoming = randomItem();
-				jump(item);
+				jump({ seed: 1 + Math.floor(Math.random() * lastNumber), cuts: requested });
 			}
-			const nextItem = () => place < history.length - 1 ? history[place + 1] : upcoming;
 			function next() {
-				if (place < history.length - 1) {
-					history[place].cuts = requested;
-					place++;
-					visit(history[place]);
-				} else {
-					generate();
-				}
+				visit(nextItem());
 			}
 			function prev() {
-				if (place > 0) {
-					// число вырезов, выставленное на этой снежинке, — с ней
-					history[place].cuts = requested;
-					place--;
-					visit(history[place]);
+				const item = prevItem();
+				if (item) {
+					visit(item);
 				}
 			}
 
@@ -2305,7 +2285,7 @@
 						touches.push([performance.now(), type]);
 						record(type, Math.round(e.touches[0]?.clientX ?? -1), Math.round(e.touches[0]?.clientY ?? -1), e.target.id || e.target.tagName,
 							touch ? (touch.horizontal === null ? '?' : touch.horizontal === false ? 'vertical' : touch.back ? 'back' : 'fwd') : '-',
-							settle ? 'settle' : '', place, history.length, seed);
+							settle ? 'settle' : '', seed);
 					}, { capture: true, passive: true });
 				}
 				const loop = now => {
@@ -2451,10 +2431,10 @@
 				if (touch.horizontal === null && (Math.abs(dx) > 10 || Math.abs(dy) > 60)) {
 					touch.horizontal = Math.abs(dx) > 10;
 					// вправо и есть что класть — предыдущую во вторую карточку, поверх, из-за левого края
-					touch.back = touch.horizontal && dx > 0 && place > 0;
+					touch.back = touch.horizontal && dx > 0 && seed > 1;
 					clearTimeout(preparing);
 					if (touch.back) {
-						drawInto(back, history[place - 1]);
+						drawInto(back, prevItem());
 						stack(back, front);
 						shift(back, -width, false);
 						shade(front, 0, false);
