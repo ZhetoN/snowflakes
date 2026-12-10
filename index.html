@@ -298,6 +298,39 @@
 			#settings::backdrop {
 				background: rgba(23, 63, 102, 0.35);
 			}
+			/* лист выезжает снизу, фон темнеет; при закрытии — обратно */
+			@keyframes sheetIn {
+				from {
+					transform: translateY(100%);
+				}
+			}
+			@keyframes sheetOut {
+				to {
+					transform: translateY(100%);
+				}
+			}
+			@keyframes fadeIn {
+				from {
+					opacity: 0;
+				}
+			}
+			@keyframes fadeOut {
+				to {
+					opacity: 0;
+				}
+			}
+			#settings[open] {
+				animation: sheetIn 0.25s ease-out;
+			}
+			#settings[open]::backdrop {
+				animation: fadeIn 0.25s ease-out;
+			}
+			#settings.closing {
+				animation: sheetOut 0.25s ease-in forwards;
+			}
+			#settings.closing::backdrop {
+				animation: fadeOut 0.25s ease-in forwards;
+			}
 			#settings .gallery-head {
 				font-size: 18px;
 			}
@@ -2002,11 +2035,26 @@ ${t('template', { seed, count, size: centimeters }).map((line, i) => `		<text x=
 			// настройки: язык и калибровка
 			const settings = document.getElementById('settings');
 			document.getElementById('settingsOpen').addEventListener('click', () => settings.showModal());
-			document.getElementById('settingsClose').addEventListener('click', () => settings.close());
+			// лист уезжает вниз, потом закрывается
+			function closeSettings() {
+				if (!settings.open || settings.classList.contains('closing')) {
+					return;
+				}
+				settings.classList.add('closing');
+				setTimeout(() => {
+					settings.classList.remove('closing');
+					settings.close();
+				}, 250);
+			}
+			settings.addEventListener('cancel', e => {
+				e.preventDefault();   // Esc — тоже с анимацией
+				closeSettings();
+			});
+			document.getElementById('settingsClose').addEventListener('click', closeSettings);
 			settings.addEventListener('click', e => {
 				const r = settings.getBoundingClientRect();
 				if (e.target === settings && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) {
-					settings.close();   // мимо листа — закрыть
+					closeSettings();   // мимо листа — закрыть
 				}
 			});
 			document.querySelectorAll('[data-language]').forEach(b => b.addEventListener('click', () => {
