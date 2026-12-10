@@ -809,17 +809,6 @@
 					border-radius: 18px 18px 0 0;
 					box-shadow: 0 -2px 12px rgba(23, 63, 102, 0.18);
 				}
-				/* белое и ниже края панели: iPhone в режиме приложения считает высоту без строки статуса,
-				   и под страницей оставалась синяя полоса такой же высоты */
-				#panel::after {
-					content: "";
-					position: absolute;
-					top: 100%;
-					left: 0;
-					right: 0;
-					height: 120px;
-					background: white;
-				}
 				#controls {
 					gap: 6px;
 				}
@@ -867,8 +856,11 @@
 			}
 			/* с домашнего экрана: высота — весь экран (100lvh), без fixed — см. комментарий у метатегов */
 			@media (max-width: 700px) and (display-mode: standalone) {
+				/* корень больше «окна», которое считает iOS, — не прокручивать */
 				html, body {
 					height: 100lvh;
+					overflow: hidden;
+					overscroll-behavior: none;
 				}
 				body {
 					position: relative;
