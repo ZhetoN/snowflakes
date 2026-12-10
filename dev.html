@@ -19,7 +19,7 @@
 		<script data-goatcounter="https://zheton.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 		<title data-t="title">Снежинка</title>
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="3d749c5-1796920795">
+		<meta name="version" content="3d749c5-1796921048">
 		<style>
 			html, body {
 				height: 100%;
@@ -354,6 +354,15 @@
 			}
 
 			/* лист номера: снежинка меняется сразу — фон под листом не темнеет, видно, что выбираешь */
+			.download-choice {
+				display: grid;
+				gap: 10px;
+				margin-top: 16px;
+			}
+			.download-choice .wide {
+				height: 48px;
+				font-size: 16px;
+			}
 			#numberSheet::backdrop {
 				background: transparent;
 			}
@@ -1026,6 +1035,16 @@
 				<button id="numberMore" class="step" data-label="next" aria-label="следующая"><svg viewBox="0 0 24 24" class="glyph"><path d="M6 12h12M12 6v12"/></svg></button>
 			</div>
 		</dialog>
+		<dialog id="downloadSheet" class="sheet">
+			<div class="gallery-head">
+				<span data-t="downloadTitle">Скачать</span>
+				<button id="downloadClose" class="close" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+			</div>
+			<div class="download-choice">
+				<button id="paperChoice" class="wide" data-t="paperChoice">Для бумаги</button>
+				<button id="printChoice" class="wide" data-t="printChoice">Для 3D-печати</button>
+			</div>
+		</dialog>
 		<dialog id="calibration">
 			<button id="calibrationClose" class="close" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
 			<div><span data-t="diagonal">Диагональ экрана:</span>
@@ -1180,7 +1199,7 @@
 				ru: {
 					title: 'Снежинка', diagonal: 'Диагональ экрана:', card: 'или приложи к экрану банковскую карту и подгони рамку ползунком',
 					done: 'Готово', reset: 'Сбросить', previous: 'предыдущая (←)', next: 'следующая (→)', wedge: 'один клин',
-					mine: 'мои снежинки', save: 'сохранить', download: 'скачать шаблон', language: 'Язык', numberTitle: 'Номер снежинки', screen: 'Экран', calibrateShort: 'Калибровать', settings: 'настройки', settingsTitle: 'Настройки', number: '№', numberCaption: 'Номер', saveButton: 'Сохранить', savedButton: 'Сохранено — убрать', downloadButton: 'Скачать шаблон', stlButton: 'Скачать для 3D-печати', wedgeCaption: 'Один клин', viewAll: 'Снежинка', viewWedge: 'Один клин', swipeHint: 'Листай', wedgeShort: 'Клин', saveShort: 'Сохранить', downloadShort: 'Шаблон',
+					mine: 'мои снежинки', save: 'сохранить', download: 'скачать шаблон', language: 'Язык', numberTitle: 'Номер снежинки', screen: 'Экран', calibrateShort: 'Калибровать', settings: 'настройки', settingsTitle: 'Настройки', number: '№', numberCaption: 'Номер', saveButton: 'Сохранить', savedButton: 'Сохранено — убрать', downloadButton: 'Скачать шаблон', stlButton: 'Скачать для 3D-печати', downloadTitle: 'Скачать', paperChoice: 'Шаблон для бумаги', printChoice: 'Модель для 3D-печати', wedgeCaption: 'Один клин', viewAll: 'Снежинка', viewWedge: 'Один клин', swipeHint: 'Листай', wedgeShort: 'Клин', saveShort: 'Сохранить', downloadShort: 'Шаблон',
 					cuts: 'Вырезы', fewerCuts: 'меньше вырезов', moreCuts: 'больше вырезов', simple: 'Простые', lacy: 'Узорные',
 					size: 'Размер', smaller: 'меньше', bigger: 'больше', cm: 'см', calibrate: 'Калибровать экран',
 					mineTitle: 'Мои снежинки', close: 'закрыть', empty: 'Пока пусто — сохраняй закладкой на снежинке.', delete: 'удалить',
@@ -1196,7 +1215,7 @@
 				lv: {
 					title: 'Sniegpārsla', diagonal: 'Ekrāna diagonāle:', card: 'vai pieliec ekrānam bankas karti un pielāgo rāmi ar slīdni',
 					done: 'Gatavs', reset: 'Atiestatīt', previous: 'iepriekšējā (←)', next: 'nākamā (→)', wedge: 'viens ķīlis',
-					mine: 'manas sniegpārslas', save: 'saglabāt', download: 'lejupielādēt šablonu', language: 'Valoda', numberTitle: 'Sniegpārslas numurs', screen: 'Ekrāns', calibrateShort: 'Kalibrēt', settings: 'iestatījumi', settingsTitle: 'Iestatījumi', number: 'Nr.', numberCaption: 'Numurs', saveButton: 'Saglabāt', savedButton: 'Saglabāts — noņemt', downloadButton: 'Lejupielādēt šablonu', stlButton: 'Lejupielādēt 3D drukai', wedgeCaption: 'Viens ķīlis', viewAll: 'Sniegpārsla', viewWedge: 'Viens ķīlis', swipeHint: 'Velc', wedgeShort: 'Ķīlis', saveShort: 'Saglabāt', downloadShort: 'Šablons',
+					mine: 'manas sniegpārslas', save: 'saglabāt', download: 'lejupielādēt šablonu', language: 'Valoda', numberTitle: 'Sniegpārslas numurs', screen: 'Ekrāns', calibrateShort: 'Kalibrēt', settings: 'iestatījumi', settingsTitle: 'Iestatījumi', number: 'Nr.', numberCaption: 'Numurs', saveButton: 'Saglabāt', savedButton: 'Saglabāts — noņemt', downloadButton: 'Lejupielādēt šablonu', stlButton: 'Lejupielādēt 3D drukai', downloadTitle: 'Lejupielādēt', paperChoice: 'Šablons papīram', printChoice: 'Modelis 3D drukai', wedgeCaption: 'Viens ķīlis', viewAll: 'Sniegpārsla', viewWedge: 'Viens ķīlis', swipeHint: 'Velc', wedgeShort: 'Ķīlis', saveShort: 'Saglabāt', downloadShort: 'Šablons',
 					cuts: 'Iegriezumi', fewerCuts: 'mazāk iegriezumu', moreCuts: 'vairāk iegriezumu', simple: 'Vienkāršas', lacy: 'Mežģīņu',
 					size: 'Izmērs', smaller: 'mazāk', bigger: 'vairāk', cm: 'cm', calibrate: 'Kalibrēt ekrānu',
 					mineTitle: 'Manas sniegpārslas', close: 'aizvērt', empty: 'Pagaidām tukšs — saglabā ar grāmatzīmi uz sniegpārslas.', delete: 'dzēst',
@@ -1212,7 +1231,7 @@
 				en: {
 					title: 'Snowflake', diagonal: 'Screen diagonal:', card: 'or hold a bank card to the screen and fit the frame with the slider',
 					done: 'Done', reset: 'Reset', previous: 'previous (←)', next: 'next (→)', wedge: 'one wedge',
-					mine: 'my snowflakes', save: 'save', download: 'download template', language: 'Language', numberTitle: 'Snowflake number', screen: 'Screen', calibrateShort: 'Calibrate', settings: 'settings', settingsTitle: 'Settings', number: 'No.', numberCaption: 'Number', saveButton: 'Save', savedButton: 'Saved — remove', downloadButton: 'Download template', stlButton: 'Download for 3D printing', wedgeCaption: 'One wedge', viewAll: 'Snowflake', viewWedge: 'One wedge', swipeHint: 'Swipe', wedgeShort: 'Wedge', saveShort: 'Save', downloadShort: 'Template',
+					mine: 'my snowflakes', save: 'save', download: 'download template', language: 'Language', numberTitle: 'Snowflake number', screen: 'Screen', calibrateShort: 'Calibrate', settings: 'settings', settingsTitle: 'Settings', number: 'No.', numberCaption: 'Number', saveButton: 'Save', savedButton: 'Saved — remove', downloadButton: 'Download template', stlButton: 'Download for 3D printing', downloadTitle: 'Download', paperChoice: 'Paper template', printChoice: '3D printing model', wedgeCaption: 'One wedge', viewAll: 'Snowflake', viewWedge: 'One wedge', swipeHint: 'Swipe', wedgeShort: 'Wedge', saveShort: 'Save', downloadShort: 'Template',
 					cuts: 'Cuts', fewerCuts: 'fewer cuts', moreCuts: 'more cuts', simple: 'Simple', lacy: 'Lacy',
 					size: 'Size', smaller: 'smaller', bigger: 'bigger', cm: 'cm', calibrate: 'Calibrate screen',
 					mineTitle: 'My snowflakes', close: 'close', empty: 'Nothing yet — save one with the bookmark on the snowflake.', delete: 'delete',
@@ -2816,7 +2835,11 @@
 				front.key = cardKey({ seed, cuts: +document.getElementById('cuts').value });
 				prepare();   // и следующую — в том же виде
 			});
-			document.getElementById('download').addEventListener('click', download);
+			// телефон: «Шаблон» — выбор: для бумаги или для 3D-печати (лист снизу); на компьютере — отдельные кнопки
+			document.getElementById('download').addEventListener('click', () => {
+				theme(dimmed);
+				downloadSheet.showModal();
+			});
 
 			// Сохранённые варианты — в браузере (localStorage): номер, вырезы, режим, размер и контур клина для миниатюры
 			const savedKey = 'snowflake.saved';
@@ -2999,7 +3022,7 @@
 				document.querySelector('.panel-head').hidden = open;
 			});
 			document.getElementById('mineButton').addEventListener('click', () => document.getElementById('mine').click());
-			document.getElementById('downloadButton').addEventListener('click', () => document.getElementById('download').click());
+			document.getElementById('downloadButton').addEventListener('click', download);
 			document.getElementById('stlButton').addEventListener('click', downloadStl);
 			document.getElementById('calibrateButton').addEventListener('click', () => document.getElementById('calibrate').click());
 			document.getElementById('panelSettingsClose').addEventListener('click', () => document.getElementById('settingsButton').click());
@@ -3020,6 +3043,7 @@
 					return;
 				}
 				sheet.classList.add('closing');
+				theme(blue);
 				setTimeout(() => {
 					sheet.classList.remove('closing');
 					sheet.close();
@@ -3056,6 +3080,27 @@
 			document.getElementById('numberLess').addEventListener('click', () => stepNumber(-1));
 			document.getElementById('numberMore').addEventListener('click', () => stepNumber(1));
 			document.getElementById('numberClose').addEventListener('click', () => closeSheet(numberSheet));
+			const downloadSheet = document.getElementById('downloadSheet');
+			// сначала файл (iPhone даёт «Поделиться» только прямо по нажатию), потом лист уезжает
+			document.getElementById('paperChoice').addEventListener('click', () => {
+				download();
+				closeSheet(downloadSheet);
+			});
+			document.getElementById('printChoice').addEventListener('click', () => {
+				downloadStl();
+				closeSheet(downloadSheet);
+			});
+			document.getElementById('downloadClose').addEventListener('click', () => closeSheet(downloadSheet));
+			downloadSheet.addEventListener('cancel', e => {
+				e.preventDefault();
+				closeSheet(downloadSheet);
+			});
+			downloadSheet.addEventListener('click', e => {
+				const r = downloadSheet.getBoundingClientRect();
+				if (e.target === downloadSheet && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) {
+					closeSheet(downloadSheet);
+				}
+			});
 			numberSheet.addEventListener('cancel', e => {
 				e.preventDefault();
 				closeSheet(numberSheet);
