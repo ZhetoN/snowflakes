@@ -1917,6 +1917,7 @@ ${t('template', { seed, count, size: centimeters }).map((line, i) => `		<text x=
 			};
 			document.getElementById('calibrate').addEventListener('click', () => {
 				document.getElementById('settings').close();
+				theme(blue);
 				cardScale.value = screenScale;
 				showCard();
 				dialog.showModal();
@@ -2022,6 +2023,9 @@ ${t('template', { seed, count, size: centimeters }).map((line, i) => `		<text x=
 					showSaved();
 				}
 				gallery.hidden = !open;
+				if (matchMedia('(max-width: 700px)').matches) {
+					theme(open ? '#ffffff' : blue);
+				}
 				const button = document.getElementById('mineButton');
 				button.classList.toggle('on', open);
 				button.setAttribute('aria-pressed', open);
@@ -2037,12 +2041,36 @@ ${t('template', { seed, count, size: centimeters }).map((line, i) => `		<text x=
 			// настройки: язык и калибровка
 			const settings = document.getElementById('settings');
 			document.getElementById('settingsOpen').addEventListener('click', () => settings.showModal());
+			// Полоса статуса в Safari (theme-color) — в цвет того, что под ней: при открытом листе фон темнеет —
+			// и она вместе с ним, плавно. Если Safari её не перекрашивает (iOS 26 берёт цвет со страницы) — ничего не ломается.
+			const themeMeta = document.querySelector('meta[name="theme-color"]');
+			const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+			const hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+			const blue = '#4d9ed9';
+			const dimmed = hex(rgb(blue).map((v, i) => v * 0.65 + rgb('#173f66')[i] * 0.35));   // синее под фоном листа
+			let themeFrame = 0;
+			function theme(to, time = 250) {
+				cancelAnimationFrame(themeFrame);
+				const from = rgb(themeMeta.content);
+				const target = rgb(to);
+				const start = performance.now();
+				const step = now => {
+					const k = Math.min(1, (now - start) / time);
+					themeMeta.content = hex(from.map((v, i) => v + (target[i] - v) * k));
+					if (k < 1) {
+						themeFrame = requestAnimationFrame(step);
+					}
+				};
+				themeFrame = requestAnimationFrame(step);
+			}
+			document.getElementById('settingsOpen').addEventListener('click', () => theme(dimmed));
 			// лист уезжает вниз, потом закрывается
 			function closeSettings() {
 				if (!settings.open || settings.classList.contains('closing')) {
 					return;
 				}
 				settings.classList.add('closing');
+				theme(blue);
 				setTimeout(() => {
 					settings.classList.remove('closing');
 					settings.close();
