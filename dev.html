@@ -19,7 +19,7 @@
 		<script data-goatcounter="https://zheton.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 		<title data-t="title">Снежинка</title>
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="7efb216-1796917229">
+		<meta name="version" content="7efb216-1796917396">
 		<style>
 			html, body {
 				height: 100%;
@@ -293,11 +293,27 @@
 				font: 600 16px system-ui, sans-serif;
 				-moz-appearance: textfield;
 			}
-			#seed:focus {
-				outline: none;
-				background: rgba(255, 255, 255, 0.2);
+			/* номер на синем — надпись в кнопке; ввод — в листе #numberSheet */
+			#number {
+				border: none;
+				font: inherit;
+				cursor: pointer;
 			}
-			#settings {
+			#seed {
+				pointer-events: none;
+			}
+			#numberField {
+				width: 100%;
+				height: 52px;
+				font-size: 24px;
+				font-weight: 600;
+				text-align: center;
+			}
+			.wide.primary {
+				background: #2f80c8;
+				color: white;
+			}
+			.sheet {
 				width: min(360px, calc(100vw - 32px));
 				box-sizing: border-box;
 				padding: 16px 20px 20px;
@@ -305,12 +321,12 @@
 				border-radius: 18px;
 				box-shadow: 0 8px 30px rgba(23, 63, 102, 0.25);
 			}
-			#settings[open] {
+			.sheet[open] {
 				display: flex;
 				flex-direction: column;
 				gap: 12px;
 			}
-			#settings::backdrop {
+			.sheet::backdrop {
 				background: rgba(23, 63, 102, 0.35);
 			}
 			/* лист выезжает снизу, фон темнеет; при закрытии — обратно */
@@ -334,24 +350,24 @@
 					opacity: 0;
 				}
 			}
-			#settings[open] {
+			.sheet[open] {
 				animation: sheetIn 0.25s ease-out;
 			}
-			#settings[open]::backdrop {
+			.sheet[open]::backdrop {
 				animation: fadeIn 0.25s ease-out;
 			}
-			#settings.closing {
+			.sheet.closing {
 				animation: sheetOut 0.25s ease-in forwards;
 			}
-			#settings.closing::backdrop {
+			.sheet.closing::backdrop {
 				animation: fadeOut 0.25s ease-in forwards;
 			}
-			#settings .gallery-head {
+			.sheet .gallery-head {
 				font-size: 18px;
 			}
 			/* телефон: настройки — лист снизу */
 			@media (max-width: 700px) {
-				#settings {
+				.sheet {
 					width: 100%;
 					max-width: none;
 					margin: auto 0 0;
@@ -945,7 +961,7 @@
 	</head>
 	<body>
 		<!-- настройки: язык, калибровка экрана -->
-		<dialog id="settings">
+		<dialog id="settings" class="sheet">
 			<div class="gallery-head">
 				<span data-t="settingsTitle">Настройки</span>
 				<button id="settingsClose" class="step" data-label="close" aria-label="закрыть">×</button>
@@ -957,6 +973,15 @@
 				<button data-language="en" role="radio">English</button>
 			</div>
 			<button id="calibrate" class="wide" data-t="calibrate">Калибровать экран</button>
+		</dialog>
+		<!-- номер снежинки (телефон): тап по номеру на синем — лист с полем и кнопкой -->
+		<dialog id="numberSheet" class="sheet">
+			<div class="gallery-head">
+				<span data-t="numberTitle">Номер снежинки</span>
+				<button id="numberClose" class="step" data-label="close" aria-label="закрыть">×</button>
+			</div>
+			<input id="numberField" class="field" type="number" inputmode="numeric" enterkeyhint="go" min="1">
+			<button id="numberGo" class="wide primary" data-t="numberGo">Открыть</button>
 		</dialog>
 		<dialog id="calibration">
 			<button id="calibrationClose" class="icon" data-label="close" aria-label="закрыть">×</button>
@@ -1015,7 +1040,7 @@
 			<button data-view="all" class="active" data-t="viewAll">Снежинка</button>
 			<button data-view="wedge" data-t="viewWedge">Один клин</button>
 		</div>
-		<label id="number" class="pill"><span data-t="number">№</span> <input id="seed" type="number" inputmode="numeric" enterkeyhint="go" min="1"></label>
+		<button id="number" class="pill" data-label="numberTitle"><span data-t="number">№</span> <input id="seed" type="number" tabindex="-1" readonly></button>
 		<input id="debug" type="checkbox" hidden>
 		<!-- общее для карточек: тени и переливы бумаги -->
 		<svg id="shared" width="0" height="0" style="position: absolute">
@@ -1111,7 +1136,7 @@
 				ru: {
 					title: 'Снежинка', diagonal: 'Диагональ экрана:', card: 'или приложи к экрану банковскую карту и подгони рамку ползунком',
 					done: 'Готово', reset: 'Сбросить', previous: 'предыдущая (←)', next: 'следующая (→)', wedge: 'один клин',
-					mine: 'мои снежинки', save: 'сохранить', download: 'скачать шаблон', language: 'Язык', screen: 'Экран', calibrateShort: 'Калибровать', settings: 'настройки', settingsTitle: 'Настройки', number: '№', numberCaption: 'Номер', saveButton: 'Сохранить', savedButton: 'Сохранено — убрать', downloadButton: 'Скачать шаблон', wedgeCaption: 'Один клин', viewAll: 'Снежинка', viewWedge: 'Один клин', swipeHint: 'Листай', wedgeShort: 'Клин', saveShort: 'Сохранить', downloadShort: 'Шаблон',
+					mine: 'мои снежинки', save: 'сохранить', download: 'скачать шаблон', language: 'Язык', numberTitle: 'Номер снежинки', numberGo: 'Открыть', screen: 'Экран', calibrateShort: 'Калибровать', settings: 'настройки', settingsTitle: 'Настройки', number: '№', numberCaption: 'Номер', saveButton: 'Сохранить', savedButton: 'Сохранено — убрать', downloadButton: 'Скачать шаблон', wedgeCaption: 'Один клин', viewAll: 'Снежинка', viewWedge: 'Один клин', swipeHint: 'Листай', wedgeShort: 'Клин', saveShort: 'Сохранить', downloadShort: 'Шаблон',
 					cuts: 'Вырезы', fewerCuts: 'меньше вырезов', moreCuts: 'больше вырезов', simple: 'Простые', lacy: 'Узорные',
 					size: 'Размер', smaller: 'меньше', bigger: 'больше', cm: 'см', calibrate: 'Калибровать экран',
 					mineTitle: 'Мои снежинки', close: 'закрыть', empty: 'Пока пусто — сохраняй закладкой на снежинке.', delete: 'удалить',
@@ -1127,7 +1152,7 @@
 				lv: {
 					title: 'Sniegpārsla', diagonal: 'Ekrāna diagonāle:', card: 'vai pieliec ekrānam bankas karti un pielāgo rāmi ar slīdni',
 					done: 'Gatavs', reset: 'Atiestatīt', previous: 'iepriekšējā (←)', next: 'nākamā (→)', wedge: 'viens ķīlis',
-					mine: 'manas sniegpārslas', save: 'saglabāt', download: 'lejupielādēt šablonu', language: 'Valoda', screen: 'Ekrāns', calibrateShort: 'Kalibrēt', settings: 'iestatījumi', settingsTitle: 'Iestatījumi', number: 'Nr.', numberCaption: 'Numurs', saveButton: 'Saglabāt', savedButton: 'Saglabāts — noņemt', downloadButton: 'Lejupielādēt šablonu', wedgeCaption: 'Viens ķīlis', viewAll: 'Sniegpārsla', viewWedge: 'Viens ķīlis', swipeHint: 'Velc', wedgeShort: 'Ķīlis', saveShort: 'Saglabāt', downloadShort: 'Šablons',
+					mine: 'manas sniegpārslas', save: 'saglabāt', download: 'lejupielādēt šablonu', language: 'Valoda', numberTitle: 'Sniegpārslas numurs', numberGo: 'Atvērt', screen: 'Ekrāns', calibrateShort: 'Kalibrēt', settings: 'iestatījumi', settingsTitle: 'Iestatījumi', number: 'Nr.', numberCaption: 'Numurs', saveButton: 'Saglabāt', savedButton: 'Saglabāts — noņemt', downloadButton: 'Lejupielādēt šablonu', wedgeCaption: 'Viens ķīlis', viewAll: 'Sniegpārsla', viewWedge: 'Viens ķīlis', swipeHint: 'Velc', wedgeShort: 'Ķīlis', saveShort: 'Saglabāt', downloadShort: 'Šablons',
 					cuts: 'Iegriezumi', fewerCuts: 'mazāk iegriezumu', moreCuts: 'vairāk iegriezumu', simple: 'Vienkāršas', lacy: 'Mežģīņu',
 					size: 'Izmērs', smaller: 'mazāk', bigger: 'vairāk', cm: 'cm', calibrate: 'Kalibrēt ekrānu',
 					mineTitle: 'Manas sniegpārslas', close: 'aizvērt', empty: 'Pagaidām tukšs — saglabā ar grāmatzīmi uz sniegpārslas.', delete: 'dzēst',
@@ -1143,7 +1168,7 @@
 				en: {
 					title: 'Snowflake', diagonal: 'Screen diagonal:', card: 'or hold a bank card to the screen and fit the frame with the slider',
 					done: 'Done', reset: 'Reset', previous: 'previous (←)', next: 'next (→)', wedge: 'one wedge',
-					mine: 'my snowflakes', save: 'save', download: 'download template', language: 'Language', screen: 'Screen', calibrateShort: 'Calibrate', settings: 'settings', settingsTitle: 'Settings', number: 'No.', numberCaption: 'Number', saveButton: 'Save', savedButton: 'Saved — remove', downloadButton: 'Download template', wedgeCaption: 'One wedge', viewAll: 'Snowflake', viewWedge: 'One wedge', swipeHint: 'Swipe', wedgeShort: 'Wedge', saveShort: 'Save', downloadShort: 'Template',
+					mine: 'my snowflakes', save: 'save', download: 'download template', language: 'Language', numberTitle: 'Snowflake number', numberGo: 'Open', screen: 'Screen', calibrateShort: 'Calibrate', settings: 'settings', settingsTitle: 'Settings', number: 'No.', numberCaption: 'Number', saveButton: 'Save', savedButton: 'Saved — remove', downloadButton: 'Download template', wedgeCaption: 'One wedge', viewAll: 'Snowflake', viewWedge: 'One wedge', swipeHint: 'Swipe', wedgeShort: 'Wedge', saveShort: 'Save', downloadShort: 'Template',
 					cuts: 'Cuts', fewerCuts: 'fewer cuts', moreCuts: 'more cuts', simple: 'Simple', lacy: 'Lacy',
 					size: 'Size', smaller: 'smaller', bigger: 'bigger', cm: 'cm', calibrate: 'Calibrate screen',
 					mineTitle: 'My snowflakes', close: 'close', empty: 'Nothing yet — save one with the bookmark on the snowflake.', delete: 'delete',
@@ -2841,28 +2866,53 @@
 				}
 			}));
 			document.getElementById('seedField').addEventListener('change', e => jump({ seed: Math.max(1, Math.floor(+e.target.value) || 1), cuts: requested }));
-			// Номер на синем (телефон): тап — выделен целиком, вводишь новый поверх; применяется по «Готово»/Enter или
-			// тапу мимо. Тап по снежинке поле само не отпускало (касание забирает свайп) — и номер не применялся.
-			const seedInput = document.getElementById('seed');
-			seedInput.addEventListener('focus', () => setTimeout(() => seedInput.select(), 0));
-			seedInput.addEventListener('keydown', e => {
-				if (e.key === 'Enter') {
-					seedInput.blur();
+			// Номер (телефон): тап по номеру на синем — лист снизу: поле пустое, текущий номер серым, курсор в нём (на
+			// телефоне сразу цифровая клавиатура); «Открыть» / Enter — эта снежинка, пусто — просто закрыть
+			const numberSheet = document.getElementById('numberSheet');
+			const numberField = document.getElementById('numberField');
+			function closeSheet(sheet) {
+				if (!sheet.open || sheet.classList.contains('closing')) {
+					return;
 				}
+				sheet.classList.add('closing');
+				theme(blue);
+				setTimeout(() => {
+					sheet.classList.remove('closing');
+					sheet.close();
+				}, 250);
+			}
+			document.getElementById('number').addEventListener('click', () => {
+				numberField.value = '';
+				numberField.placeholder = seed;
+				theme(dimmed);
+				numberSheet.showModal();
+				numberField.focus();
 			});
-			seedInput.addEventListener('change', e => {
-				const number = Math.floor(+e.target.value);
+			const openNumber = () => {
+				const number = Math.floor(+numberField.value);
+				closeSheet(numberSheet);
+				numberField.blur();
 				if (number >= 1 && number !== seed) {
 					jump({ seed: number, cuts: requested });
-				} else {
-					e.target.value = seed;   // стёр или ввёл не число — остаётся текущий
+				}
+			};
+			document.getElementById('numberGo').addEventListener('click', openNumber);
+			numberField.addEventListener('keydown', e => {
+				if (e.key === 'Enter') {
+					openNumber();
 				}
 			});
-			view.addEventListener('touchstart', () => {
-				if (document.activeElement === seedInput) {
-					seedInput.blur();
+			document.getElementById('numberClose').addEventListener('click', () => closeSheet(numberSheet));
+			numberSheet.addEventListener('cancel', e => {
+				e.preventDefault();
+				closeSheet(numberSheet);
+			});
+			numberSheet.addEventListener('click', e => {
+				const r = numberSheet.getBoundingClientRect();
+				if (e.target === numberSheet && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) {
+					closeSheet(numberSheet);
 				}
-			}, { capture: true, passive: true });
+			});
 			// Обновление на сайте. GitHub Pages разрешает кешировать страницу 10 минут, а приложение с экрана «Домой»
 			// iOS держит в памяти и при открытии не перезагружает — новую версию было не увидеть. При запуске и при каждом
 			// возвращении в приложение — версия с сервера мимо кеша (cache: 'reload' заодно кладёт свежую страницу в кеш);
