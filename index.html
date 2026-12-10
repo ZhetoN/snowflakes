@@ -1728,9 +1728,9 @@ ${t('template', { seed, count, size: centimeters }).map((line, i) => `		<text x=
 			// оставались пара кадров.
 			const flight = 300;   // мс — доезд карточки после того, как отпустили
 			// карточка за пальцем: сдвиг, наклон как в Тиндере (будто держат за низ), тень по краю — синее на синем
-			const shift = (card, x, animate) => {
+			const shift = (card, x, animate, time = flight) => {
 				const element = card.svg;
-				element.style.transition = animate ? `transform ${flight}ms ease-out` : 'none';
+				element.style.transition = animate ? `transform ${time}ms ease-out` : 'none';
 				element.style.transformOrigin = '50% 120%';
 				element.style.transform = x ? `translateX(${x}px) rotate(${x / view.clientWidth * 12}deg)` : '';
 				element.style.boxShadow = x ? '0 2px 14px rgba(23, 63, 102, 0.45)' : '';
@@ -1820,12 +1820,14 @@ ${t('template', { seed, count, size: centimeters }).map((line, i) => `		<text x=
 					}, flight);
 				} else if (done && dx < 0) {
 					// сняли: верхняя улетает, под ней уже следующая — она и становится верхней
-					shift(front, -1.5 * width, true);
+					// улетает только до края (чтобы скрылась) и не быстрее, чем возвращается: путь дальше — время дольше
+					const away = 1.33 * flight;
+					shift(front, -1.1 * width, true, away);
 					shade(back, 0, true);
 					setTimeout(() => {
 						swap();
 						next();
-					}, flight);
+					}, away);
 				} else {
 					shift(front, 0, true);
 					shade(back, 1, true);
