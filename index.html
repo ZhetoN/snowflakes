@@ -19,14 +19,16 @@
 		<script data-goatcounter="https://zheton.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 		<title data-t="title">Снежинка</title>
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="363acfa-1796915694">
+		<meta name="version" content="7efb216-1796916429">
 		<style>
 			html, body {
 				height: 100%;
 			}
-			/* двойной тап по кнопкам не увеличивает страницу (touch-action не наследуется — на всё; у карточек — свой none) */
+			/* двойной тап по кнопкам не увеличивает страницу (touch-action не наследуется — на всё; у карточек — свой none);
+			   серый прямоугольник iOS при касании (ползунок, подписи, кнопки) — убран везде, у кнопок своё нажатие */
 			* {
 				touch-action: manipulation;
+				-webkit-tap-highlight-color: transparent;
 			}
 			/* квадрат 21 × 21 см (синий) по центру, стрелки по бокам на фоне окна; справа панель — настройки и сохранённые */
 			body {
@@ -69,7 +71,6 @@
 			}
 			button {
 				font: inherit;
-				-webkit-tap-highlight-color: transparent;
 			}
 			.step {
 				flex: none;
