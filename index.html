@@ -494,6 +494,34 @@
 				touch-action: none;   /* жесты по снежинке — наши */
 			}
 			/* затемнение нижней карточки в жесте — слой между карточками */
+			#swipeHint {
+				position: absolute;
+				z-index: 5;
+				left: 50%;
+				bottom: 20px;
+				transform: translateX(-50%);
+				display: flex;
+				align-items: center;
+				gap: 6px;
+				padding: 8px 16px 8px 12px;
+				border-radius: 999px;
+				background: rgba(23, 63, 102, 0.55);
+				color: white;
+				font-size: 15px;
+				font-weight: 600;
+				pointer-events: none;
+				animation: hint-in 0.4s ease-out;
+				transition: opacity 0.3s;
+			}
+			#swipeHint[hidden] {
+				display: none;
+			}
+			#swipeHint.gone {
+				opacity: 0;
+			}
+			@keyframes hint-in {
+				from { opacity: 0; transform: translate(-50%, 8px); }
+			}
 			#dim {
 				position: absolute;
 				inset: 0;
@@ -961,6 +989,8 @@
 		</svg>
 		<!-- колода: две живые карточки, меняются ролями — верхняя (текущая) и под ней / поверх неё -->
 		<div id="dim"></div>
+		<!-- подсказка «листай» — телефон, пока ни разу не листали -->
+		<div id="swipeHint" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span data-t="swipeHint"></span></div>
 		<svg id="card-a" class="card" xmlns="http://www.w3.org/2000/svg"></svg>
 		<svg id="card-b" class="card" xmlns="http://www.w3.org/2000/svg"></svg>
 		</div>
@@ -1040,7 +1070,7 @@
 				ru: {
 					title: 'Снежинка', diagonal: 'Диагональ экрана:', card: 'или приложи к экрану банковскую карту и подгони рамку ползунком',
 					done: 'Готово', reset: 'Сбросить', previous: 'предыдущая (←)', next: 'следующая (→)', wedge: 'один клин',
-					mine: 'мои снежинки', save: 'сохранить', download: 'скачать шаблон', language: 'Язык', settings: 'настройки', settingsTitle: 'Настройки', number: '№', numberCaption: 'Номер', saveButton: 'Сохранить', savedButton: 'Сохранено — убрать', downloadButton: 'Скачать шаблон', wedgeCaption: 'Один клин', viewAll: 'Снежинка', viewWedge: 'Один клин', wedgeShort: 'Клин', saveShort: 'Сохранить', downloadShort: 'Шаблон',
+					mine: 'мои снежинки', save: 'сохранить', download: 'скачать шаблон', language: 'Язык', settings: 'настройки', settingsTitle: 'Настройки', number: '№', numberCaption: 'Номер', saveButton: 'Сохранить', savedButton: 'Сохранено — убрать', downloadButton: 'Скачать шаблон', wedgeCaption: 'Один клин', viewAll: 'Снежинка', viewWedge: 'Один клин', swipeHint: 'Листай', wedgeShort: 'Клин', saveShort: 'Сохранить', downloadShort: 'Шаблон',
 					cuts: 'Вырезы', fewerCuts: 'меньше вырезов', moreCuts: 'больше вырезов', simple: 'Простые', lacy: 'Узорные',
 					size: 'Размер', smaller: 'меньше', bigger: 'больше', cm: 'см', calibrate: 'Калибровать экран',
 					mineTitle: 'Мои снежинки', close: 'закрыть', empty: 'Пока пусто — сохраняй закладкой на снежинке.', delete: 'удалить',
@@ -1056,7 +1086,7 @@
 				lv: {
 					title: 'Sniegpārsla', diagonal: 'Ekrāna diagonāle:', card: 'vai pieliec ekrānam bankas karti un pielāgo rāmi ar slīdni',
 					done: 'Gatavs', reset: 'Atiestatīt', previous: 'iepriekšējā (←)', next: 'nākamā (→)', wedge: 'viens ķīlis',
-					mine: 'manas sniegpārslas', save: 'saglabāt', download: 'lejupielādēt šablonu', language: 'Valoda', settings: 'iestatījumi', settingsTitle: 'Iestatījumi', number: 'Nr.', numberCaption: 'Numurs', saveButton: 'Saglabāt', savedButton: 'Saglabāts — noņemt', downloadButton: 'Lejupielādēt šablonu', wedgeCaption: 'Viens ķīlis', viewAll: 'Sniegpārsla', viewWedge: 'Viens ķīlis', wedgeShort: 'Ķīlis', saveShort: 'Saglabāt', downloadShort: 'Šablons',
+					mine: 'manas sniegpārslas', save: 'saglabāt', download: 'lejupielādēt šablonu', language: 'Valoda', settings: 'iestatījumi', settingsTitle: 'Iestatījumi', number: 'Nr.', numberCaption: 'Numurs', saveButton: 'Saglabāt', savedButton: 'Saglabāts — noņemt', downloadButton: 'Lejupielādēt šablonu', wedgeCaption: 'Viens ķīlis', viewAll: 'Sniegpārsla', viewWedge: 'Viens ķīlis', swipeHint: 'Velc', wedgeShort: 'Ķīlis', saveShort: 'Saglabāt', downloadShort: 'Šablons',
 					cuts: 'Iegriezumi', fewerCuts: 'mazāk iegriezumu', moreCuts: 'vairāk iegriezumu', simple: 'Vienkāršas', lacy: 'Mežģīņu',
 					size: 'Izmērs', smaller: 'mazāk', bigger: 'vairāk', cm: 'cm', calibrate: 'Kalibrēt ekrānu',
 					mineTitle: 'Manas sniegpārslas', close: 'aizvērt', empty: 'Pagaidām tukšs — saglabā ar grāmatzīmi uz sniegpārslas.', delete: 'dzēst',
@@ -1072,7 +1102,7 @@
 				en: {
 					title: 'Snowflake', diagonal: 'Screen diagonal:', card: 'or hold a bank card to the screen and fit the frame with the slider',
 					done: 'Done', reset: 'Reset', previous: 'previous (←)', next: 'next (→)', wedge: 'one wedge',
-					mine: 'my snowflakes', save: 'save', download: 'download template', language: 'Language', settings: 'settings', settingsTitle: 'Settings', number: 'No.', numberCaption: 'Number', saveButton: 'Save', savedButton: 'Saved — remove', downloadButton: 'Download template', wedgeCaption: 'One wedge', viewAll: 'Snowflake', viewWedge: 'One wedge', wedgeShort: 'Wedge', saveShort: 'Save', downloadShort: 'Template',
+					mine: 'my snowflakes', save: 'save', download: 'download template', language: 'Language', settings: 'settings', settingsTitle: 'Settings', number: 'No.', numberCaption: 'Number', saveButton: 'Save', savedButton: 'Saved — remove', downloadButton: 'Download template', wedgeCaption: 'One wedge', viewAll: 'Snowflake', viewWedge: 'One wedge', swipeHint: 'Swipe', wedgeShort: 'Wedge', saveShort: 'Save', downloadShort: 'Template',
 					cuts: 'Cuts', fewerCuts: 'fewer cuts', moreCuts: 'more cuts', simple: 'Simple', lacy: 'Lacy',
 					size: 'Size', smaller: 'smaller', bigger: 'bigger', cm: 'cm', calibrate: 'Calibrate screen',
 					mineTitle: 'My snowflakes', close: 'close', empty: 'Nothing yet — save one with the bookmark on the snowflake.', delete: 'delete',
@@ -2392,6 +2422,9 @@
 				touch = null;
 				const width = view.clientWidth;
 				const done = Math.abs(dx) > width / 3 || (Math.abs(dx) > 30 && Math.abs(dx) / (performance.now() - time) > 0.5);
+				if (done) {
+					hintDone();
+				}
 				if (putBack) {
 					shift(back, done ? 0 : -width, true);
 					measure('назад', flight);
@@ -2423,6 +2456,43 @@
 					shade(back, 1, true);
 				}
 			});
+			// Подсказка: на телефоне, пока ни разу не листали, — плашка «← Листай» и верхняя карточка сама чуть отъезжает
+			// влево и возвращается (виден краешек следующей); два раза, через паузу. Первый свайп — больше никогда.
+			const swipedKey = 'snowflake.swiped';
+			const hint = document.getElementById('swipeHint');
+			let hintTimer = 0;
+			const hintDone = () => {
+				clearTimeout(hintTimer);
+				if (!localStorage.getItem(swipedKey)) {
+					localStorage.setItem(swipedKey, '1');
+				}
+				if (!hint.hidden) {
+					hint.classList.add('gone');
+					setTimeout(() => hint.hidden = true, 300);
+				}
+			};
+			if (matchMedia('(max-width: 700px)').matches && !localStorage.getItem(swipedKey)) {
+				let times = 0;
+				const nudge = () => {
+					if (touch || settle || localStorage.getItem(swipedKey)) {
+						return;
+					}
+					hint.hidden = false;
+					const width = view.clientWidth;
+					shift(front, -0.12 * width, true, 450);
+					shade(back, 0.9, true);
+					setTimeout(() => {
+						if (!touch && !settle) {
+							shift(front, 0, true, 450);
+							shade(back, 1, true);
+						}
+					}, 500);
+					if (++times < 2) {
+						hintTimer = setTimeout(nudge, 4500);
+					}
+				};
+				hintTimer = setTimeout(nudge, 1200);
+			}
 			document.getElementById('next').addEventListener('click', next);
 			document.getElementById('prev').addEventListener('click', prev);
 			document.addEventListener('keydown', e => {
