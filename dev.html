@@ -19,7 +19,7 @@
 		<script data-goatcounter="https://zheton.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 		<title data-t="title">Снежинка</title>
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="7efb216-1796918099">
+		<meta name="version" content="7efb216-1796918177">
 		<style>
 			html, body {
 				height: 100%;
@@ -90,6 +90,12 @@
 				font-size: 22px;
 				line-height: 1;
 				cursor: pointer;
+			}
+			/* мышь (узкое окно компьютера — тот же вид, что на телефоне): подсветка при наведении */
+			@media (hover: hover) {
+				.step:hover {
+					background: #e2eaf2;
+				}
 			}
 			.step:active {
 				background: #dbe7f2;
