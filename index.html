@@ -1554,9 +1554,10 @@
 				document.getElementById('cutsValue').textContent = state.label;
 			}
 			let preparing = 0;
-			function prepare() {
+			// delay — после анимаций: расчёт снежинки (на телефоне до сотен мс) посреди полёта карточки — рывки
+			function prepare(delay = 50) {
 				clearTimeout(preparing);
-				preparing = setTimeout(() => drawInto(back, nextItem()), 50);
+				preparing = setTimeout(() => drawInto(back, nextItem()), delay);
 			}
 			// перейти к снежинке (новой, по номеру, из сохранённых) — в историю после текущей
 			function jump(item) {
@@ -2162,6 +2163,7 @@
 				back = spare();
 				stack(front, back);
 				next();
+				prepare(away + 50);   // следующую — когда долетит
 				setTimeout(() => land(leaving), away);
 			}
 			function release(cancelled) {
