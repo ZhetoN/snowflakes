@@ -19,7 +19,7 @@
 		<script data-goatcounter="https://zheton.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 		<title data-t="title">Снежинка</title>
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="7efb216-1796918030">
+		<meta name="version" content="7efb216-1796918099">
 		<style>
 			html, body {
 				height: 100%;
@@ -93,6 +93,28 @@
 			}
 			.step:active {
 				background: #dbe7f2;
+			}
+			/* закрыть — везде одинаково: × без подложки; под палец 44 px, на компьютере компактно, подсветка при наведении */
+			.close {
+				flex: none;
+				width: 44px;
+				height: 44px;
+				margin: -8px -10px -8px 0;
+				border: none;
+				border-radius: 8px;
+				background: transparent;
+				color: #1f3f5c;
+				cursor: pointer;
+			}
+			@media (hover: hover) {
+				.close {
+					width: 30px;
+					height: 30px;
+					margin: -4px -6px -4px 0;
+				}
+				.close:hover {
+					background: #eef3f8;
+				}
 			}
 			/* −, +, × — линиями: знаки шрифта сидят не по центру строки, кнопки выглядели кривыми */
 			button:has(> .glyph) {
@@ -771,14 +793,6 @@
 				body .gallery-head {
 					font-size: 16px;
 				}
-				body #galleryClose {
-					display: flex;
-					align-items: center;
-					justify-content: center;
-					width: 28px;
-					height: 28px;
-					font-size: 18px;
-				}
 				body #saved {
 					grid-template-columns: 1fr 1fr;
 				}
@@ -869,8 +883,7 @@
 				position: absolute;
 				top: 8px;
 				right: 8px;
-				font-size: 18px;
-				line-height: 1;
+				margin: 0;
 			}
 			#card {
 				margin: 16px auto;
@@ -976,7 +989,7 @@
 		<dialog id="settings" class="sheet">
 			<div class="gallery-head">
 				<span data-t="settingsTitle">Настройки</span>
-				<button id="settingsClose" class="step" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+				<button id="settingsClose" class="close" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
 			</div>
 			<div class="caption" data-t="language">Язык</div>
 			<div id="languages" class="segmented" role="radiogroup">
@@ -990,7 +1003,7 @@
 		<dialog id="numberSheet" class="sheet">
 			<div class="gallery-head">
 				<span data-t="numberTitle">Номер снежинки</span>
-				<button id="numberClose" class="step" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+				<button id="numberClose" class="close" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
 			</div>
 			<div id="numberValue" class="value"></div>
 			<div class="slider">
@@ -1000,7 +1013,7 @@
 			</div>
 		</dialog>
 		<dialog id="calibration">
-			<button id="calibrationClose" class="icon" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+			<button id="calibrationClose" class="close" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
 			<div><span data-t="diagonal">Диагональ экрана:</span>
 				<select id="diagonal">
 					<option value="">—</option>
@@ -1075,7 +1088,7 @@
 		<div id="gallery" hidden>
 			<div class="gallery-head">
 				<span data-t="mineTitle">Мои снежинки</span>
-				<button id="galleryClose" class="step" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+				<button id="galleryClose" class="close" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
 			</div>
 			<div id="galleryEmpty" class="caption" data-t="empty">Пока пусто — сохраняй закладкой на снежинке.</div>
 			<div id="saved"></div>
@@ -1095,7 +1108,7 @@
 			<div id="panelSettings" class="desktop" hidden>
 				<div class="gallery-head">
 					<span data-t="settingsTitle">Настройки</span>
-					<button id="panelSettingsClose" class="icon" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+					<button id="panelSettingsClose" class="close" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
 				</div>
 				<div class="caption" data-t="language">Язык</div>
 				<div class="segmented" role="radiogroup">
