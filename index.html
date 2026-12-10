@@ -2111,7 +2111,7 @@ ${t('template', { seed, count, size: centimeters }).map((line, i) => `		<text x=
 			const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 			const blue = standalone ? '#ffffff' : '#4d9ed9';
 			themeMeta.content = blue;
-			const dimmed = hex(rgb('#4d9ed9').map((v, i) => v * 0.65 + rgb('#173f66')[i] * 0.35));   // синее под фоном листа
+			const dimmed = standalone ? blue : hex(rgb('#4d9ed9').map((v, i) => v * 0.65 + rgb('#173f66')[i] * 0.35));   // синее под фоном листа   // с домашнего экрана полоса — под белым листом
 			let themeFrame = 0;
 			function theme(to, time = 250) {
 				cancelAnimationFrame(themeFrame);
