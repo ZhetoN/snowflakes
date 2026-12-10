@@ -19,7 +19,7 @@
 		<script data-goatcounter="https://zheton.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 		<title data-t="title">Снежинка</title>
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="7efb216-1796917205">
+		<meta name="version" content="7efb216-1796917229">
 		<style>
 			html, body {
 				height: 100%;
@@ -911,9 +911,11 @@
 					top: calc(6px + env(safe-area-inset-top));
 					right: 6px;
 				}
+				/* номер — видно, что нажимается: лёгкая плашка; ввод прямо в ней */
 				.pill {
 					top: calc(6px + env(safe-area-inset-top));
 					left: 6px;
+					background: rgba(255, 255, 255, 0.16);
 				}
 				#saved {
 					grid-template-columns: repeat(3, 1fr);
