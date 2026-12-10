@@ -1032,12 +1032,6 @@
 					size: 'Размер', smaller: 'меньше', bigger: 'больше', cm: 'см', calibrate: 'Калибровать экран',
 					mineTitle: 'Мои снежинки', close: 'закрыть', empty: 'Пока пусто — сохраняй закладкой на снежинке.', delete: 'удалить',
 					thumb: x => `№ ${x.seed}, ${x.cuts} вырезов, ${x.size} см`,
-					template: x => [
-						`Снежинка № ${x.seed}, ${x.count} вырезов на клин, ${x.size} см. Печатать в масштабе 100 %.`,
-						'Квадрат бумаги сложить пополам, ещё раз пополам, потом угол втрое внахлёст (два раза в одну сторону) — клин 30°.',
-						'Вырезать шаблон по сплошной линии, приложить к сложенной бумаге: точку — на угол, где сходятся сгибы,',
-						'пунктир — по краям. Резать бумагу вместе с шаблоном.',
-					],
 				},
 				lv: {
 					title: 'Sniegpārsla', diagonal: 'Ekrāna diagonāle:', card: 'vai pieliec ekrānam bankas karti un pielāgo rāmi ar slīdni',
@@ -1047,12 +1041,6 @@
 					size: 'Izmērs', smaller: 'mazāk', bigger: 'vairāk', cm: 'cm', calibrate: 'Kalibrēt ekrānu',
 					mineTitle: 'Manas sniegpārslas', close: 'aizvērt', empty: 'Pagaidām tukšs — saglabā ar grāmatzīmi uz sniegpārslas.', delete: 'dzēst',
 					thumb: x => `Nr. ${x.seed}, ${x.cuts} iegriezumi, ${x.size} cm`,
-					template: x => [
-						`Sniegpārsla Nr. ${x.seed}, ${x.count} iegriezumi ķīlī, ${x.size} cm. Drukāt mērogā 100 %.`,
-						'Papīra kvadrātu pārlocīt uz pusēm, vēlreiz uz pusēm, tad stūri trīs daļās pārklājot (divreiz uz vienu pusi) — 30° ķīlis.',
-						'Izgriezt šablonu pa nepārtraukto līniju, pielikt salocītajam papīram: punktu — pie stūra, kur satiekas locījumi,',
-						'raustīto līniju — gar malām. Griezt papīru kopā ar šablonu.',
-					],
 				},
 				en: {
 					title: 'Snowflake', diagonal: 'Screen diagonal:', card: 'or hold a bank card to the screen and fit the frame with the slider',
@@ -1062,12 +1050,6 @@
 					size: 'Size', smaller: 'smaller', bigger: 'bigger', cm: 'cm', calibrate: 'Calibrate screen',
 					mineTitle: 'My snowflakes', close: 'close', empty: 'Nothing yet — save one with the bookmark on the snowflake.', delete: 'delete',
 					thumb: x => `No. ${x.seed}, ${x.cuts} cuts, ${x.size} cm`,
-					template: x => [
-						`Snowflake No. ${x.seed}, ${x.count} cuts per wedge, ${x.size} cm. Print at 100 % scale.`,
-						'Fold a paper square in half, in half again, then fold the corner in thirds, overlapping (twice the same way) — a 30° wedge.',
-						'Cut the template out along the solid line, lay it on the folded paper: the dot on the corner where the folds meet,',
-						'the dashed lines along the edges. Cut the paper together with the template.',
-					],
 				},
 			};
 			const languages = Object.keys(texts);
@@ -1736,30 +1718,213 @@
 
 			// Шаблон для вырезания: лист A4 в 1:1, один клин — его кладут на бумагу, сложенную в 12 слоёв, и режут по
 			// контуру. Единица файла — 0,1 мм; клин (центр — вершина сгибов) у нижнего края листа, лучом вверх.
+			// Распечатка — одна страница A4 в PDF, собранная руками (без библиотек). Сверху квадрат 21 × 21 (отрезать по
+			// пунктиру): линии сгибов и клин прямо на бумаге — серым то, что вырезать. Сгибы все назад (горой): пополам,
+			// ещё пополам, потом угол дважды на треть в одну сторону — сверху остаётся неподвижный сектор лицом вверх,
+			// клин напечатан на нём. Снизу — шаги картинками, без текста (кириллица в PDF без встроенного шрифта не пишется).
 			function download() {
-				const scale = centimeters * 100 / 800;
-				const at = p => `${(p.x * scale).toFixed(1)} ${(p.y * scale).toFixed(1)}`;
-				const fold = 400 * 1.06;
-				const origin = { x: 0, y: 2300 };
+				const pt = 72 / 2.54;                 // пунктов в сантиметре
+				const W = 21 * pt;                    // A4: 21 × 29,7 см
+				const H = 29.7 * pt;
+				const half = 10.5;                    // полсторона квадрата, см
+				const center = { x: W / 2, y: H - half * pt };
+				const u = centimeters / 800;          // см на единицу клина (радиус 400 — половина размера)
+				// клин (экранные координаты, y вниз, лучи 0° и 30° от вертикали вверх) → см от центра бумаги, y вверх,
+				// в секторе 240°…270° (поворот на 180°): этот сектор после сгибов сверху
+				const wedgeCm = p => ({ x: -p.x * u, y: p.y * u });
+				const lines = [];
+				const out = text => lines.push(text);
+				const n = v => v.toFixed(2);
+				const path = (points, close = true) => {
+					out(`${n(points[0].x)} ${n(points[0].y)} m`);
+					points.slice(1).forEach(p => out(`${n(p.x)} ${n(p.y)} l`));
+					if (close) {
+						out('h');
+					}
+				};
+				const color = (r, g, b) => out(`${r} ${g} ${b} rg ${r} ${g} ${b} RG`);
+				const black = () => color(0, 0, 0);
+				const fold = () => out('[5 2 1 2] 0 d 0.8 w');
+				const solid = width => out(`[] 0 d ${width} w`);
+				// углы сгибов на трети: лучи 210° и 240° от центра до края квадрата
+				const polar = (deg, r) => ({ x: Math.cos(rad(deg)) * r, y: Math.sin(rad(deg)) * r });
+				const edge = deg => polar(deg, half / Math.max(Math.abs(Math.cos(rad(deg))), Math.abs(Math.sin(rad(deg)))));
+				const sectorC = [{ x: 0, y: 0 }, edge(240), { x: 0, y: -half }];   // верхний после сгибов
+				const outline = poly.map(wedgeCm);
+
+				// --- квадрат: сгибы, серое — вырезать, контур клина
+				const paper = p => ({ x: center.x + p.x * pt, y: center.y + p.y * pt });
+				out('q');
+				out('0.86 g');
+				path(sectorC.map(paper));
+				path(outline.map(paper));
+				out('f*');
+				black();
+				solid(1.2);
+				out('1 j');
+				path(outline.map(paper));
+				out('S');
+				out('0.45 0.45 0.45 RG');
+				fold();
+				path([{ x: -half, y: 0 }, { x: half, y: 0 }].map(paper), false);
+				path([{ x: 0, y: half }, { x: 0, y: -half }].map(paper), false);
+				path([{ x: 0, y: 0 }, edge(210)].map(paper), false);
+				path([{ x: 0, y: 0 }, edge(240)].map(paper), false);
+				out('S');
+				out('Q');
+
+				// --- линия отреза квадрата и ножницы
+				const cutY = H - 21 * pt;
+				const scissors = (x, y, size) => {
+					out('q');
+					out(`1 0 0 1 ${n(x)} ${n(y)} cm`);
+					solid(0.9);
+					black();
+					const k = size / 10;
+					for (const sign of [1, -1]) {
+						const c = { x: -6 * k, y: sign * 2.2 * k };
+						const r = 1.8 * k;
+						// кольцо ручки
+						out(`${n(c.x + r)} ${n(c.y)} m`);
+						for (let a = 30; a <= 360; a += 30) {
+							out(`${n(c.x + Math.cos(rad(a)) * r)} ${n(c.y + Math.sin(rad(a)) * r)} l`);
+						}
+						out('S');
+						path([{ x: c.x + r * 0.7, y: c.y - sign * r * 0.6 }, { x: 6 * k, y: -sign * 1.2 * k }], false);
+						out('S');
+					}
+					out('Q');
+				};
+				out('q');
+				out('0.45 0.45 0.45 RG');
+				out('[6 4] 0 d 0.8 w');
+				path([{ x: 0, y: cutY }, { x: W, y: cutY }], false);
+				out('S');
+				out('Q');
+				scissors(24, cutY, 14);
+
+				// --- шаги картинками: фигура бумаги в см от центра, вписывается в клетку
+				const steps = [];
+				const arrow = (from, to, bulge) => ({ from, to, bulge });
+				const turnArrow = (a0, a1, r) => arrow(polar(a0, r), polar(a1, r), polar((a0 + a1) / 2, r * 1.2));   // дугой вокруг угла
+				steps.push({ shape: [{ x: -half, y: -half }, { x: half, y: -half }, { x: half, y: half }, { x: -half, y: half }],
+					folds: [[{ x: -half, y: 0 }, { x: half, y: 0 }]], arrows: [arrow({ x: 5, y: 6 }, { x: 5, y: -6 }, { x: 17, y: 0 })] });
+				steps.push({ shape: [{ x: -half, y: -half }, { x: half, y: -half }, { x: half, y: 0 }, { x: -half, y: 0 }],
+					folds: [[{ x: 0, y: 0 }, { x: 0, y: -half }]], arrows: [arrow({ x: 6, y: -6 }, { x: -6, y: -6 }, { x: 0, y: -17 })] });
+				steps.push({ shape: [{ x: -half, y: -half }, { x: 0, y: -half }, { x: 0, y: 0 }, { x: -half, y: 0 }],
+					folds: [[{ x: 0, y: 0 }, edge(210)], [{ x: 0, y: 0 }, edge(240)]], arrows: [turnArrow(192, 228, 8)] });
+				steps.push({ shape: [{ x: 0, y: 0 }, edge(210), { x: -half, y: -half }, { x: 0, y: -half }],
+					folds: [[{ x: 0, y: 0 }, edge(240)]], arrows: [turnArrow(222, 258, 8)] });
+				steps.push({ shape: sectorC, folds: [], arrows: [], wedge: true });
+				steps.push({ shape: [], folds: [], arrows: [], snowflake: true });
+				const slot = 80;
+				const gap = (W - 2 * 28 - steps.length * slot) / (steps.length - 1);
+				steps.forEach((step, index) => {
+					const left = 28 + index * (slot + gap);
+					const bottom = 70;
+					// номер шага
+					black();
+					out(`BT /F2 13 Tf ${n(left)} ${n(bottom + slot + 14)} Td (${index + 1}) Tj ET`);
+					// вписать фигуру (со стрелками) в клетку
+					const points = step.snowflake
+						? [{ x: -half, y: -half }, { x: half, y: half }]
+						: [...step.shape, ...step.arrows.flatMap(a => [a.from, a.to, a.bulge])];
+					const xs = points.map(p => p.x);
+					const ys = points.map(p => p.y);
+					const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+					const k = slot / span;
+					const mid = { x: (Math.max(...xs) + Math.min(...xs)) / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2 };
+					const at = p => ({ x: left + slot / 2 + (p.x - mid.x) * k, y: bottom + slot / 2 + (p.y - mid.y) * k });
+					out('q');
+					if (step.snowflake) {
+						// развернуть — снежинка: 12 копий клина, через одну зеркально
+						color(0.3, 0.62, 0.85);
+						for (let i = 0; i < sides * 2; i++) {
+							const turn = rad(Math.floor(i / 2) * 360 / sides);
+							path(poly.map(p => {
+								const x = i % 2 ? -p.x : p.x;
+								return at(wedgeCm({ x: x * Math.cos(turn) - p.y * Math.sin(turn), y: x * Math.sin(turn) + p.y * Math.cos(turn) }));
+							}));
+						}
+						out('f');
+					} else {
+						out('1 g');
+						path(step.shape.map(at));
+						if (step.wedge) {
+							out('f');
+							out('0.86 g');
+							path(step.shape.map(at));
+							path(outline.map(at));
+							out('f*');
+						} else {
+							out('f');
+						}
+						black();
+						solid(1);
+						out('1 j');
+						path(step.shape.map(at));
+						out('S');
+						if (step.wedge) {
+							solid(0.9);
+							path(outline.map(at));
+							out('S');
+						}
+						out('0.45 0.45 0.45 RG');
+						fold();
+						step.folds.forEach(line => path(line.map(at), false));
+						out('S');
+						// стрелка сгиба — дугой, сгиб назад
+						color(0.18, 0.5, 0.78);
+						solid(1.3);
+						step.arrows.forEach(({ from, to, bulge }) => {
+							const [a, b, c] = [at(from), at(to), at(bulge)];
+							const c1 = { x: a.x + (c.x - a.x) * 2 / 3, y: a.y + (c.y - a.y) * 2 / 3 };
+							const c2 = { x: b.x + (c.x - b.x) * 2 / 3, y: b.y + (c.y - b.y) * 2 / 3 };
+							out(`${n(a.x)} ${n(a.y)} m ${n(c1.x)} ${n(c1.y)} ${n(c2.x)} ${n(c2.y)} ${n(b.x)} ${n(b.y)} c S`);
+							const d = Math.hypot(b.x - c2.x, b.y - c2.y) || 1;
+							const dir = { x: (b.x - c2.x) / d, y: (b.y - c2.y) / d };
+							const head = 6;
+							path([b, { x: b.x - dir.x * head - dir.y * head * 0.5, y: b.y - dir.y * head + dir.x * head * 0.5 },
+								{ x: b.x - dir.x * head + dir.y * head * 0.5, y: b.y - dir.y * head - dir.x * head * 0.5 }]);
+							out('f');
+						});
+						if (step.wedge) {
+							scissors(left + slot * 1.1, bottom + slot * 0.15, 16);
+						}
+					}
+					out('Q');
+				});
+				// номер, вырезы, размер — чтобы найти снежинку снова; масштаб печати
 				const count = document.getElementById('cuts').value;
-				const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="-1050 0 2100 2970">
-	<rect x="-1050" y="0" width="2100" height="2970" fill="white"/>
-	<g transform="translate(${origin.x} ${origin.y}) rotate(${-angle / 2})">
-		<path d="M ${at({ x: 0, y: 0 })} L ${at(ray(0, fold))} M ${at({ x: 0, y: 0 })} L ${at(ray(angle, fold))}"
-			fill="none" stroke="#888" stroke-width="3" stroke-dasharray="20 12"/>
-		<path d="M ${poly.map(at).join(' L ')} Z" fill="none" stroke="black" stroke-width="4" stroke-linejoin="round"/>
-		<circle r="12" fill="black"/>
-	</g>
-	<g font-family="sans-serif" font-size="36" fill="#444">
-${t('template', { seed, count, size: centimeters }).map((line, i) => `		<text x="-950" y="${2520 + 60 * i}">${line}</text>`).join('\n')}
-	</g>
-</svg>`;
-				const blob = new Blob([svg], { type: 'image/svg+xml' });
+				out('0.35 g');
+				out(`BT /F1 9 Tf 28 30 Td (#${seed}    ${count} cuts    ${centimeters} cm    print 100%) Tj ET`);
+
+				// --- сборка PDF: каталог, страницы, страница, содержимое, два шрифта из стандартных
+				const content = lines.join('\n');
+				const objects = [
+					'<< /Type /Catalog /Pages 2 0 R >>',
+					'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+					`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n(W)} ${n(H)}] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>`,
+					`<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+					'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+					'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>',
+				];
+				let pdf = '%PDF-1.4\n';
+				const offsets = objects.map((body, i) => {
+					const offset = pdf.length;
+					pdf += `${i + 1} 0 obj\n${body}\nendobj\n`;
+					return offset;
+				});
+				const xref = pdf.length;
+				pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`
+					+ offsets.map(o => `${String(o).padStart(10, '0')} 00000 n \n`).join('')
+					+ `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+				const blob = new Blob([pdf], { type: 'application/pdf' });
 				const link = document.createElement('a');
 				link.href = URL.createObjectURL(blob);
-				link.download = `snowflake-${seed}-${count}.svg`;
+				link.download = `snowflake-${seed}-${count}.pdf`;
 				link.click();
-				URL.revokeObjectURL(link.href);
+				setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 			}
 
 			// мышь над квадратом (а не над серым вокруг) — показать стрелки
