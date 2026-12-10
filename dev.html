@@ -2108,6 +2108,47 @@
 					}
 				};
 			}
+			// Зависание: занята ли страница (самая длинная пауза между кадрами за последние 5 с — и чем занята) или
+			// касания не приходят (сколько пришло за 5 с, когда последнее)
+			if (meter) {
+				const line = document.createElement('div');
+				meter.after(line);
+				line.style.cssText = meter.style.cssText.replace('50px', '100px');
+				let gaps = [];
+				let busy = [];
+				let touches = [];
+				let last = performance.now();
+				const timed = original => function (...args) {
+					const t0 = performance.now();
+					const result = original.apply(this, args);
+					const spent = performance.now() - t0;
+					if (spent > 20) {
+						busy.push([performance.now(), spent]);
+					}
+					return result;
+				};
+				recut = timed(recut);
+				render = timed(render);
+				for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) {
+					window.addEventListener(type, () => touches.push([performance.now(), type]), { capture: true, passive: true });
+				}
+				const loop = now => {
+					gaps.push([now, now - last]);
+					last = now;
+					const since = now - 5000;
+					gaps = gaps.filter(g => g[0] > since);
+					busy = busy.filter(b => b[0] > since);
+					touches = touches.filter(t => t[0] > since);
+					const worst = gaps.reduce((m, g) => Math.max(m, g[1]), 0);
+					const work = busy.reduce((sum, b) => sum + b[1], 0);
+					const cancels = touches.filter(t => t[1] === 'touchcancel').length;
+					const lastTouch = touches.length ? Math.round(now - touches[touches.length - 1][0]) : '—';
+					line.textContent = `5 с: макс. пауза ${Math.round(worst)} мс, расчёты ${Math.round(work)} мс (${busy.length}); `
+						+ `касаний ${touches.length}, отмен ${cancels}, последнее ${lastTouch} мс назад; жест ${touch ? (touch.horizontal === null ? '?' : touch.back ? 'назад' : 'вперёд') : 'нет'}, полёт ${settle ? 'да' : 'нет'}`;
+					requestAnimationFrame(loop);
+				};
+				requestAnimationFrame(loop);
+			}
 			const measure = (label, time) => {
 				if (!meter) {
 					return;
