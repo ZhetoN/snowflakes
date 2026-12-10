@@ -19,7 +19,7 @@
 		<script data-goatcounter="https://zheton.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 		<title data-t="title">Снежинка</title>
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="7efb216-1796917472">
+		<meta name="version" content="7efb216-1796917568">
 		<style>
 			html, body {
 				height: 100%;
@@ -29,6 +29,13 @@
 			* {
 				touch-action: manipulation;
 				-webkit-tap-highlight-color: transparent;
+			}
+			/* без рамок фокуса браузера; поле в фокусе — только рамка темнее */
+			:focus {
+				outline: none;
+			}
+			.field:focus {
+				border-color: #8fb5d6;
 			}
 			/* квадрат 21 × 21 см (синий) по центру, стрелки по бокам на фоне окна; справа панель — настройки и сохранённые */
 			body {
@@ -172,7 +179,7 @@
 				text-align: right;
 				-moz-appearance: textfield;
 			}
-			#size::-webkit-inner-spin-button {
+			#size::-webkit-inner-spin-button, #numberField::-webkit-inner-spin-button, #numberField::-webkit-outer-spin-button {
 				-webkit-appearance: none;
 			}
 			/* переключатель вместо галочки */
@@ -294,6 +301,7 @@
 			}
 
 			#numberField {
+				-moz-appearance: textfield;
 				width: 100%;
 				height: 52px;
 				font-size: 24px;
@@ -2857,7 +2865,7 @@
 				}
 			}));
 			document.getElementById('seedField').addEventListener('change', e => jump({ seed: Math.max(1, Math.floor(+e.target.value) || 1), cuts: requested }));
-			// Номер (телефон): тап по номеру на синем — лист снизу: поле пустое, текущий номер серым, курсор в нём (на
+			// Номер (телефон): тап по номеру на синем — лист снизу: в поле текущий, выделен — набираешь поверх (на
 			// телефоне сразу цифровая клавиатура); «Открыть» / Enter — эта снежинка, пусто — просто закрыть
 			const numberSheet = document.getElementById('numberSheet');
 			const numberField = document.getElementById('numberField');
@@ -2873,11 +2881,11 @@
 				}, 250);
 			}
 			document.getElementById('number').addEventListener('click', () => {
-				numberField.value = '';
-				numberField.placeholder = seed;
+				numberField.value = seed;
 				theme(dimmed);
 				numberSheet.showModal();
 				numberField.focus();
+				numberField.select();   // текущий выделен: набираешь — заменяется
 			});
 			const openNumber = () => {
 				const number = Math.floor(+numberField.value);
