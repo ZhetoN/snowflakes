@@ -1157,7 +1157,7 @@
 				const svg = document.getElementById(`card-${name}`);
 				svg.innerHTML = `<defs><path class="wedge" id="wedge-${name}"/></defs>`
 					+ '<rect class="background" fill="#4d9ed9"/>'
-					+ `<g class="scaled"><g class="lift" ${new URLSearchParams(location.search).has('noblur') ? '' : 'filter="url(#liftBlur)"'} fill="#173f66" fill-opacity="0.28"/><g class="snowflake"/></g>';
+					+ `<g class="scaled"><g class="lift" ${new URLSearchParams(location.search).has('noblur') ? '' : 'filter="url(#liftBlur)"'} fill="#173f66" fill-opacity="0.28"/><g class="snowflake"/></g>`;
 				const part = selector => svg.querySelector(selector);
 				return { svg, href: `#wedge-${name}`, wedge: part('.wedge'), background: part('.background'), scaled: part('.scaled'),
 					lift: part('.lift'), snowflake: part('.snowflake'), key: null };
