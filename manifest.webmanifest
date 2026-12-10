@@ -1,6 +1,6 @@
 {
-	"name": "Снежинки",
-	"short_name": "Снежинки",
+	"name": "Snowflakes",
+	"short_name": "Snowflakes",
 	"start_url": "./",
 	"scope": "./",
 	"display": "standalone",
