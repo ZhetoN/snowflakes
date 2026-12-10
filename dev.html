@@ -2457,7 +2457,7 @@
 				}
 			});
 			// Подсказка: на телефоне, пока ни разу не листали, — плашка «← Листай» и верхняя карточка сама чуть отъезжает
-			// влево и возвращается (видна следующая под ней); до трёх раз, через паузы. Первый свайп — больше никогда.
+			// влево и возвращается (виден краешек следующей); два раза, через паузу. Первый свайп — больше никогда.
 			const swipedKey = 'snowflake.swiped';
 			const hint = document.getElementById('swipeHint');
 			let hintTimer = 0;
@@ -2479,15 +2479,15 @@
 					}
 					hint.hidden = false;
 					const width = view.clientWidth;
-					shift(front, -0.22 * width, true, 450);
-					shade(back, 0.78, true);
+					shift(front, -0.12 * width, true, 450);
+					shade(back, 0.9, true);
 					setTimeout(() => {
 						if (!touch && !settle) {
 							shift(front, 0, true, 450);
 							shade(back, 1, true);
 						}
 					}, 500);
-					if (++times < 3) {
+					if (++times < 2) {
 						hintTimer = setTimeout(nudge, 4500);
 					}
 				};
