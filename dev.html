@@ -19,7 +19,7 @@
 		<script data-goatcounter="https://zheton.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 		<title data-t="title">Снежинка</title>
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="7efb216-1796918542">
+		<meta name="version" content="7efb216-1796918626">
 		<style>
 			html, body {
 				height: 100%;
@@ -1148,7 +1148,7 @@
 						<span class="caption" data-t="size">Размер</span>
 						<span class="stepper">
 							<button id="sizeLess" class="step" data-label="smaller" aria-label="меньше"><svg viewBox="0 0 24 24" class="glyph"><path d="M6 12h12"/></svg></button>
-							<span class="amount"><input id="size" type="number" inputmode="numeric" min="5" max="20" value="18"> <span data-t="cm">см</span></span>
+							<span class="amount"><input id="size" type="number" inputmode="numeric" min="5" max="20" value="20"> <span data-t="cm">см</span></span>
 							<button id="sizeMore" class="step" data-label="bigger" aria-label="больше"><svg viewBox="0 0 24 24" class="glyph"><path d="M6 12h12M12 6v12"/></svg></button>
 						</span>
 					</div>
@@ -1260,7 +1260,7 @@
 			// Ножницами не вырезать тоньше 2 мм: ни вырез — его толщина, диаметр вписанной окружности, — ни полоску
 			// бумаги между вырезами. Миллиметры — от размера снежинки: от кончика до кончика 800 единиц.
 			let minThickness = 8;
-			let centimeters = 18;
+			let centimeters = 20;
 
 			// Размер снежинки — на экране тоже в сантиметрах. CSS-сантиметр точен на печати, а на экране — как
 			// у монитора, и браузер его не знает: поправку один раз подгоняют по банковской карте (85,6 × 54 мм),
@@ -1275,7 +1275,7 @@
 			} catch (e) {}
 
 			function applySize() {
-				centimeters = Math.min(20, Math.max(5, +document.getElementById('size').value || 18));
+				centimeters = Math.min(20, Math.max(5, +document.getElementById('size').value || 20));
 				minThickness = 2 / (centimeters * 10 / 800);
 				layout();
 			}
@@ -2637,7 +2637,7 @@
 			document.getElementById('cutsMore').addEventListener('click', () => stepCuts(1));
 			const stepSize = delta => {
 				const field = document.getElementById('size');
-				field.value = Math.min(+field.max, Math.max(+field.min, (+field.value || 18) + delta));
+				field.value = Math.min(+field.max, Math.max(+field.min, (+field.value || 20) + delta));
 				field.dispatchEvent(new Event('change'));
 			};
 			document.getElementById('sizeLess').addEventListener('click', () => stepSize(-1));
