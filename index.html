@@ -1766,10 +1766,13 @@
 				out('S');
 				out('0.45 0.45 0.45 RG');
 				fold();
-				path([{ x: -half, y: 0 }, { x: half, y: 0 }].map(paper), false);
-				path([{ x: 0, y: half }, { x: 0, y: -half }].map(paper), false);
-				path([{ x: 0, y: 0 }, edge(210)].map(paper), false);
-				path([{ x: 0, y: 0 }, edge(240)].map(paper), false);
+				// сгибы — только у края, по 3 см: на самой снежинке линий не останется
+				const mark = 3;
+				for (const deg of [0, 90, 180, 210, 240, 270]) {
+					const end = edge(deg);
+					const length = Math.hypot(end.x, end.y);
+					path([end, { x: end.x * (1 - mark / length), y: end.y * (1 - mark / length) }].map(paper), false);
+				}
 				out('S');
 				out('Q');
 
