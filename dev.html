@@ -19,7 +19,7 @@
 		<script data-goatcounter="https://zheton.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 		<title data-t="title">Снежинка</title>
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="7efb216-1796917977">
+		<meta name="version" content="7efb216-1796918030">
 		<style>
 			html, body {
 				height: 100%;
@@ -93,6 +93,23 @@
 			}
 			.step:active {
 				background: #dbe7f2;
+			}
+			/* −, +, × — линиями: знаки шрифта сидят не по центру строки, кнопки выглядели кривыми */
+			button:has(> .glyph) {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				padding: 0;
+			}
+			.glyph {
+				width: 50%;
+				height: 50%;
+				max-width: 20px;
+				max-height: 20px;
+				fill: none;
+				stroke: currentColor;
+				stroke-width: 2.2;
+				stroke-linecap: round;
 			}
 			.slider {
 				display: flex;
@@ -959,7 +976,7 @@
 		<dialog id="settings" class="sheet">
 			<div class="gallery-head">
 				<span data-t="settingsTitle">Настройки</span>
-				<button id="settingsClose" class="step" data-label="close" aria-label="закрыть">×</button>
+				<button id="settingsClose" class="step" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
 			</div>
 			<div class="caption" data-t="language">Язык</div>
 			<div id="languages" class="segmented" role="radiogroup">
@@ -973,17 +990,17 @@
 		<dialog id="numberSheet" class="sheet">
 			<div class="gallery-head">
 				<span data-t="numberTitle">Номер снежинки</span>
-				<button id="numberClose" class="step" data-label="close" aria-label="закрыть">×</button>
+				<button id="numberClose" class="step" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
 			</div>
 			<div id="numberValue" class="value"></div>
 			<div class="slider">
-				<button id="numberLess" class="step" data-label="previous" aria-label="предыдущая">−</button>
+				<button id="numberLess" class="step" data-label="previous" aria-label="предыдущая"><svg viewBox="0 0 24 24" class="glyph"><path d="M6 12h12"/></svg></button>
 				<input id="numberSlider" type="range" min="1" max="999999" data-label="numberCaption" aria-label="номер">
-				<button id="numberMore" class="step" data-label="next" aria-label="следующая">+</button>
+				<button id="numberMore" class="step" data-label="next" aria-label="следующая"><svg viewBox="0 0 24 24" class="glyph"><path d="M6 12h12M12 6v12"/></svg></button>
 			</div>
 		</dialog>
 		<dialog id="calibration">
-			<button id="calibrationClose" class="icon" data-label="close" aria-label="закрыть">×</button>
+			<button id="calibrationClose" class="icon" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
 			<div><span data-t="diagonal">Диагональ экрана:</span>
 				<select id="diagonal">
 					<option value="">—</option>
@@ -1058,7 +1075,7 @@
 		<div id="gallery" hidden>
 			<div class="gallery-head">
 				<span data-t="mineTitle">Мои снежинки</span>
-				<button id="galleryClose" class="step" data-label="close" aria-label="закрыть">×</button>
+				<button id="galleryClose" class="step" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
 			</div>
 			<div id="galleryEmpty" class="caption" data-t="empty">Пока пусто — сохраняй закладкой на снежинке.</div>
 			<div id="saved"></div>
@@ -1078,7 +1095,7 @@
 			<div id="panelSettings" class="desktop" hidden>
 				<div class="gallery-head">
 					<span data-t="settingsTitle">Настройки</span>
-					<button id="panelSettingsClose" class="icon" data-label="close" aria-label="закрыть">×</button>
+					<button id="panelSettingsClose" class="icon" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
 				</div>
 				<div class="caption" data-t="language">Язык</div>
 				<div class="segmented" role="radiogroup">
@@ -1099,9 +1116,9 @@
 				</div>
 				<div class="row head"><span class="caption" data-t="cuts">Вырезы</span><span id="cutsValue" class="value"></span></div>
 				<div class="slider">
-					<button id="cutsLess" class="step" data-label="fewerCuts" aria-label="меньше вырезов">−</button>
+					<button id="cutsLess" class="step" data-label="fewerCuts" aria-label="меньше вырезов"><svg viewBox="0 0 24 24" class="glyph"><path d="M6 12h12"/></svg></button>
 					<input id="cuts" type="range" min="1" max="20" value="6" data-label="cuts" aria-label="вырезы">
-					<button id="cutsMore" class="step" data-label="moreCuts" aria-label="больше вырезов">+</button>
+					<button id="cutsMore" class="step" data-label="moreCuts" aria-label="больше вырезов"><svg viewBox="0 0 24 24" class="glyph"><path d="M6 12h12M12 6v12"/></svg></button>
 				</div>
 				<div class="duo">
 					<div class="segmented" role="radiogroup">
@@ -1111,9 +1128,9 @@
 					<div class="row">
 						<span class="caption" data-t="size">Размер</span>
 						<span class="stepper">
-							<button id="sizeLess" class="step" data-label="smaller" aria-label="меньше">−</button>
+							<button id="sizeLess" class="step" data-label="smaller" aria-label="меньше"><svg viewBox="0 0 24 24" class="glyph"><path d="M6 12h12"/></svg></button>
 							<span class="amount"><input id="size" type="number" inputmode="numeric" min="5" max="19" value="18"> <span data-t="cm">см</span></span>
-							<button id="sizeMore" class="step" data-label="bigger" aria-label="больше">+</button>
+							<button id="sizeMore" class="step" data-label="bigger" aria-label="больше"><svg viewBox="0 0 24 24" class="glyph"><path d="M6 12h12M12 6v12"/></svg></button>
 						</span>
 					</div>
 				</div>
@@ -2681,7 +2698,7 @@
 						return `<path d="${item.d}" transform="${i % 2 ? `rotate(${turn}) scale(-1, 1)` : `rotate(${turn})`}"/>`;
 					}).join('');
 					thumb.innerHTML = `<svg viewBox="-430 -430 860 860"><rect x="-430" y="-430" width="860" height="860" fill="#4d9ed9"/>`
-						+ `<g fill="white" stroke="white" stroke-width="2">${copies}</g></svg><button title="${t('delete')}">×</button>`;
+						+ `<g fill="white" stroke="white" stroke-width="2">${copies}</g></svg><button title="${t('delete')}"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>`;
 					thumb.addEventListener('click', () => {
 						document.getElementById('mode').value = item.mode;
 						document.getElementById('size').value = item.size;
