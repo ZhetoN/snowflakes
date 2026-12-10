@@ -1157,7 +1157,7 @@
 				const svg = document.getElementById(`card-${name}`);
 				svg.innerHTML = `<defs><path class="wedge" id="wedge-${name}"/></defs>`
 					+ '<rect class="background" fill="#4d9ed9"/>'
-					+ '<g class="scaled"><g class="lift" filter="url(#liftBlur)" fill="#173f66" fill-opacity="0.28"/><g class="snowflake"/></g>';
+					+ `<g class="scaled"><g class="lift" ${new URLSearchParams(location.search).has('noblur') ? '' : 'filter="url(#liftBlur)"'} fill="#173f66" fill-opacity="0.28"/><g class="snowflake"/></g>';
 				const part = selector => svg.querySelector(selector);
 				return { svg, href: `#wedge-${name}`, wedge: part('.wedge'), background: part('.background'), scaled: part('.scaled'),
 					lift: part('.lift'), snowflake: part('.snowflake'), key: null };
@@ -1642,10 +1642,7 @@
 					poly = shapes.get(shapeKey);
 					document.getElementById('cutsValue').textContent = count;
 					if (draw) {
-						render();
-						front.key = cardKey({ seed, cuts: count });
-						syncMode();
-						syncSaved();
+						present(count);
 					}
 					return;
 				}
@@ -1692,11 +1689,19 @@
 				shapes.set(shapeKey, best);
 				document.getElementById('cutsValue').textContent = count;
 				if (draw) {
-					render();
-					front.key = cardKey({ seed, cuts: count });
-					syncMode();
-					syncSaved();
+					present(count);
 				}
+			}
+			// Показать в верхней карточке. Уже нарисованную (лежала в колоде) — не перерисовывать: перерисовка = новые
+			// элементы, и телефон заново рисует снежинку с размытой тенью в первом кадре следующего полёта (пауза 100 мс)
+			function present(count) {
+				const key = cardKey({ seed, cuts: count });
+				if (front.key !== key) {
+					render();
+					front.key = key;
+				}
+				syncMode();
+				syncSaved();
 			}
 
 			const pathOf = shape => `M ${shape.map(p => `${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' L ')} Z`;
