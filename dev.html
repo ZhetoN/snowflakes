@@ -19,7 +19,7 @@
 		<script data-goatcounter="https://zheton.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 		<title data-t="title">Снежинка</title>
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="7efb216-1796918268">
+		<meta name="version" content="7efb216-1796918542">
 		<style>
 			html, body {
 				height: 100%;
@@ -123,7 +123,7 @@
 				}
 			}
 			/* −, +, × — линиями: знаки шрифта сидят не по центру строки, кнопки выглядели кривыми */
-			button:has(> .glyph) {
+			:where(button:has(> .glyph)) {   /* :where — не перебивать правила, которые такие кнопки прячут */
 				display: inline-flex;
 				align-items: center;
 				justify-content: center;
@@ -1148,7 +1148,7 @@
 						<span class="caption" data-t="size">Размер</span>
 						<span class="stepper">
 							<button id="sizeLess" class="step" data-label="smaller" aria-label="меньше"><svg viewBox="0 0 24 24" class="glyph"><path d="M6 12h12"/></svg></button>
-							<span class="amount"><input id="size" type="number" inputmode="numeric" min="5" max="19" value="18"> <span data-t="cm">см</span></span>
+							<span class="amount"><input id="size" type="number" inputmode="numeric" min="5" max="20" value="18"> <span data-t="cm">см</span></span>
 							<button id="sizeMore" class="step" data-label="bigger" aria-label="больше"><svg viewBox="0 0 24 24" class="glyph"><path d="M6 12h12M12 6v12"/></svg></button>
 						</span>
 					</div>
@@ -1275,7 +1275,7 @@
 			} catch (e) {}
 
 			function applySize() {
-				centimeters = Math.min(19, Math.max(5, +document.getElementById('size').value || 18));
+				centimeters = Math.min(20, Math.max(5, +document.getElementById('size').value || 18));
 				minThickness = 2 / (centimeters * 10 / 800);
 				layout();
 			}
@@ -1300,7 +1300,8 @@
 			stack(front, back);
 
 			// Экран: viewBox — пиксели окна (CSS), центр в 0. Фон — бумажный квадрат для сложения, 21 см — ширина A4;
-			// снежинка — до 19 см: принтер не печатает поля по 4–5 мм, и кончики лучей не ложатся на край.
+			// снежинка — до 20 см (от кончика до кончика): лучи все доходят до края клина, а квадрат бумаги 21 см — до его
+			// стороны по лучу 10,5 см, 5 мм в запас; печатается только клин в середине листа — поля принтера не мешают.
 			// Снежинка (800 единиц от кончика до кончика) — в сантиметрах, по центру квадрата.
 			const sheet = { width: 21, height: 29.7 };
 			const square = 21;
