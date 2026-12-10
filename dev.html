@@ -19,7 +19,7 @@
 		<script data-goatcounter="https://zheton.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 		<title data-t="title">Снежинка</title>
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="7efb216-1796918719">
+		<meta name="version" content="7efb216-1796918851">
 		<style>
 			html, body {
 				height: 100%;
@@ -1341,7 +1341,8 @@
 					card.svg.setAttribute('viewBox', `${-width / 2} ${phone ? -height / 2 : -side / 2} ${width} ${height}`);
 					[['x', -cardWidth / 2], ['y', -cardHeight / 2], ['width', cardWidth], ['height', cardHeight]]
 						.forEach(([k, v]) => card.background.setAttribute(k, v));
-					card.scaled.setAttribute('transform', `scale(${centimeters * cm / 800})`);
+					// телефон: снежинка всегда во всю карточку — сантиметры на экране не видны, размер идёт в шаблон
+					card.scaled.setAttribute('transform', `scale(${(phone ? 20 : centimeters) * cm / 800})`);
 				});
 				document.getElementById('view').style.setProperty('--sheet', `${side / 2}px`);
 			}
