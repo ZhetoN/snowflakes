@@ -25,7 +25,7 @@
 		<meta property="og:description" content="Paper snowflakes: a printable template and a 3D printing model · Papīra sniegpārslas: šablons drukāšanai un modelis 3D drukai · Бумажные снежинки: шаблон для печати и модель для 3D-печати">
 		<meta property="og:type" content="website">
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="e5c933d-1797007508">
+		<meta name="version" content="e5c933d-1797007603">
 		<style>
 			html, body {
 				height: 100%;
@@ -1131,6 +1131,7 @@
 			<div id="introSteps" class="intro-steps"></div>
 			<div class="intro-more" data-t="intro4"></div>
 			<div id="introInstall" class="intro-more" hidden></div>
+			<button id="introInstallButton" class="wide" hidden data-t="installButton">Установить как приложение</button>
 			<button id="introOk" class="wide" data-t="introOk">Понятно</button>
 		</dialog>
 		<dialog id="calibration">
@@ -1301,6 +1302,7 @@
 					intro4: 'Понравилась — сохрани в «Мои снежинки». Для 3D-принтера есть модель STL.',
 					installIos: 'Как приложение: в Safari «Поделиться» → «На экран „Домой“».',
 					installAndroid: 'Как приложение: в Chrome меню ⋮ → «Добавить на главный экран».',
+					installButton: 'Установить как приложение',
 					print: {
 						title: x => `Снежинка № ${x.seed} · ${x.count} ${plural(x.count, 'вырез', 'выреза', 'вырезов')} · ${x.size} см`,
 						scale: 'Печатать в масштабе 100 %.',
@@ -1324,6 +1326,7 @@
 					intro4: 'Patīk — saglabā sadaļā “Manas sniegpārslas”. 3D printerim ir STL modelis.',
 					installIos: 'Kā lietotne: Safari “Kopīgot” → “Pievienot sākuma ekrānam”.',
 					installAndroid: 'Kā lietotne: Chrome izvēlnē ⋮ → “Pievienot sākuma ekrānam”.',
+					installButton: 'Instalēt kā lietotni',
 					print: {
 						title: x => `Sniegpārsla Nr. ${x.seed} · ${x.count} ${x.count % 10 === 1 && x.count % 100 !== 11 ? 'iegriezums' : 'iegriezumi'} · ${x.size} cm`,
 						scale: 'Drukāt mērogā 100 %.',
@@ -1347,6 +1350,7 @@
 					intro4: 'Like one? Save it to “My snowflakes”. There is also an STL model for 3D printers.',
 					installIos: 'As an app: in Safari, Share → “Add to Home Screen”.',
 					installAndroid: 'As an app: in Chrome, menu ⋮ → “Add to Home screen”.',
+					installButton: 'Install as an app',
 					print: {
 						title: x => `Snowflake No. ${x.seed} · ${x.count} ${x.count === 1 ? 'cut' : 'cuts'} · ${x.size} cm`,
 						scale: 'Print at 100 % scale.',
@@ -3243,12 +3247,39 @@
 					return `<div class="intro-step"><svg viewBox="0 0 ${box} ${box}" xmlns="${SVG_NS}">${body}</svg><div>${t('print').steps[index]}</div></div>`;
 				}).join('');
 			}
-			// на экран «Домой»: на iPhone и Android — как, если ещё не оттуда открыто
+			// Установка: Chrome (Android, компьютер) даёт показать своё окно установки — кнопкой в одно нажатие;
+			// Safari — нет, там только словами. Событие приходит вскоре после загрузки, если ещё не установлено.
+			let installPrompt = null;
+			let installed = false;   // поставили из этой страницы — больше не напоминать
+			window.addEventListener('beforeinstallprompt', e => {
+				e.preventDefault();   // своя кнопка вместо плашки браузера
+				installPrompt = e;
+				if (intro.open) {
+					introInstall();
+				}
+			});
+			window.addEventListener('appinstalled', () => {
+				installPrompt = null;
+				installed = true;
+				introInstall();
+			});
+			document.getElementById('introInstallButton').addEventListener('click', async () => {
+				if (!installPrompt) {
+					return;
+				}
+				installPrompt.prompt();
+				const { outcome } = await installPrompt.userChoice;
+				installed = outcome === 'accepted';
+				installPrompt = null;
+				introInstall();
+			});
+			// на экран «Домой»: кнопкой, если браузер даёт; иначе на iPhone и Android — словами, если ещё не оттуда открыто
 			function introInstall() {
+				document.getElementById('introInstallButton').hidden = !installPrompt;
 				const line = document.getElementById('introInstall');
 				const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 				const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-				const key = standalone ? null : ios ? 'installIos' : /Android/.test(navigator.userAgent) ? 'installAndroid' : null;
+				const key = standalone || installPrompt || installed ? null : ios ? 'installIos' : /Android/.test(navigator.userAgent) ? 'installAndroid' : null;
 				line.hidden = !key;
 				if (key) {
 					line.dataset.t = key;   // при смене языка — translate()
