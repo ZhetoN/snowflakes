@@ -25,7 +25,7 @@
 		<meta property="og:description" content="Paper snowflakes: a printable template and a 3D printing model · Papīra sniegpārslas: šablons drukāšanai un modelis 3D drukai · Бумажные снежинки: шаблон для печати и модель для 3D-печати">
 		<meta property="og:type" content="website">
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="e5c933d-1797007737">
+		<meta name="version" content="e5c933d-1797007807">
 		<style>
 			html, body {
 				height: 100%;
@@ -1153,7 +1153,7 @@
 			<div id="introInstallBlock" class="intro-install" hidden>
 				<div class="intro-install-lead" data-t="installLead"></div>
 				<div id="introInstall"></div>
-				<button id="introInstallButton" class="wide" hidden data-t="installButton">Установить как приложение</button>
+				<button id="introInstallButton" class="wide" hidden data-t="installButton">Добавить на главный экран</button>
 			</div>
 			<button id="introOk" class="wide" data-t="introOk">Понятно</button>
 		</dialog>
@@ -1324,10 +1324,10 @@
 					intro3: 'Сложи по картинкам, вырежи заштрихованное через все слои и разверни — получится снежинка с экрана.',
 					intro4: 'Понравилась — сохрани в «Мои снежинки». Для 3D-принтера есть модель STL.',
 					installLead: 'Хочешь, чтобы снежинки были под рукой?',
-					installApp: 'Поставь как приложение: появится значок, открывается сразу, без браузера.',
-					installIos: 'Поставь как приложение: в Safari «Поделиться» → «На экран „Домой“». Появится значок, открывается сразу, без браузера.',
-					installAndroid: 'Поставь как приложение: в Chrome меню ⋮ → «Добавить на главный экран». Появится значок, открывается сразу, без браузера.',
-					installButton: 'Установить как приложение',
+					installApp: 'Появится значок — снежинки будут открываться сразу, без браузера.',
+					installIos: 'В Safari: «Поделиться» → «На экран „Домой“». Появится значок — снежинки будут открываться сразу, без браузера.',
+					installAndroid: 'В Chrome: меню ⋮ → «Добавить на главный экран». Появится значок — снежинки будут открываться сразу, без браузера.',
+					installButton: 'Добавить на главный экран', installButtonDesk: 'Добавить на рабочий стол',
 					print: {
 						title: x => `Снежинка № ${x.seed} · ${x.count} ${plural(x.count, 'вырез', 'выреза', 'вырезов')} · ${x.size} см`,
 						scale: 'Печатать в масштабе 100 %.',
@@ -1350,10 +1350,10 @@
 					intro3: 'Saloki pēc attēliem, izgriez iesvītroto caur visām kārtām un atloki — iznāks sniegpārsla no ekrāna.',
 					intro4: 'Patīk — saglabā sadaļā “Manas sniegpārslas”. 3D printerim ir STL modelis.',
 					installLead: 'Gribi, lai sniegpārslas būtu pa rokai?',
-					installApp: 'Uzliec kā lietotni: parādīsies ikona, atveras uzreiz, bez pārlūka.',
-					installIos: 'Uzliec kā lietotni: Safari “Kopīgot” → “Pievienot sākuma ekrānam”. Parādīsies ikona, atveras uzreiz, bez pārlūka.',
-					installAndroid: 'Uzliec kā lietotni: Chrome izvēlnē ⋮ → “Pievienot sākuma ekrānam”. Parādīsies ikona, atveras uzreiz, bez pārlūka.',
-					installButton: 'Instalēt kā lietotni',
+					installApp: 'Parādīsies ikona — sniegpārslas atvērsies uzreiz, bez pārlūka.',
+					installIos: 'Safari: “Kopīgot” → “Pievienot sākuma ekrānam”. Parādīsies ikona — sniegpārslas atvērsies uzreiz, bez pārlūka.',
+					installAndroid: 'Chrome: izvēlne ⋮ → “Pievienot sākuma ekrānam”. Parādīsies ikona — sniegpārslas atvērsies uzreiz, bez pārlūka.',
+					installButton: 'Pievienot sākuma ekrānam', installButtonDesk: 'Pievienot darbvirsmai',
 					print: {
 						title: x => `Sniegpārsla Nr. ${x.seed} · ${x.count} ${x.count % 10 === 1 && x.count % 100 !== 11 ? 'iegriezums' : 'iegriezumi'} · ${x.size} cm`,
 						scale: 'Drukāt mērogā 100 %.',
@@ -1376,10 +1376,10 @@
 					intro3: 'Fold it as the pictures show, cut away the hatched part through all layers and unfold — you get the snowflake from the screen.',
 					intro4: 'Like one? Save it to “My snowflakes”. There is also an STL model for 3D printers.',
 					installLead: 'Want the snowflakes at hand?',
-					installApp: 'Add it as an app: you get an icon that opens straight away, without the browser.',
-					installIos: 'Add it as an app: in Safari, Share → “Add to Home Screen”. You get an icon that opens straight away, without the browser.',
-					installAndroid: 'Add it as an app: in Chrome, menu ⋮ → “Add to Home screen”. You get an icon that opens straight away, without the browser.',
-					installButton: 'Install as an app',
+					installApp: 'You get an icon, and the snowflakes open straight away, without the browser.',
+					installIos: 'In Safari: Share → “Add to Home Screen”. You get an icon, and the snowflakes open straight away, without the browser.',
+					installAndroid: 'In Chrome: menu ⋮ → “Add to Home screen”. You get an icon, and the snowflakes open straight away, without the browser.',
+					installButton: 'Add to Home screen', installButtonDesk: 'Add to desktop',
 					print: {
 						title: x => `Snowflake No. ${x.seed} · ${x.count} ${x.count === 1 ? 'cut' : 'cuts'} · ${x.size} cm`,
 						scale: 'Print at 100 % scale.',
@@ -3304,7 +3304,10 @@
 			});
 			// на экран «Домой»: кнопкой, если браузер даёт; иначе на iPhone и Android — словами, если ещё не оттуда открыто
 			function introInstall() {
-				document.getElementById('introInstallButton').hidden = !installPrompt;
+				const button = document.getElementById('introInstallButton');
+				button.hidden = !installPrompt;
+				button.dataset.t = /Android/.test(navigator.userAgent) ? 'installButton' : 'installButtonDesk';
+				button.textContent = t(button.dataset.t);
 				const line = document.getElementById('introInstall');
 				const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 				const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
