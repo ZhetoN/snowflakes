@@ -25,7 +25,7 @@
 		<meta property="og:description" content="Paper snowflakes: a printable template and a 3D printing model · Papīra sniegpārslas: šablons drukāšanai un modelis 3D drukai · Бумажные снежинки: шаблон для печати и модель для 3D-печати">
 		<meta property="og:type" content="website">
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="e1a4195-1797006507">
+		<meta name="version" content="e1a4195-1797006613">
 		<style>
 			html, body {
 				height: 100%;
@@ -378,6 +378,10 @@
 				max-height: calc(100dvh - 32px);
 				overflow-y: auto;
 				color: #1f3f5c;
+			}
+			/* лист — колонка flex: когда не влезает, прокручивается, а не сжимает строки (кнопку) */
+			#intro > * {
+				flex-shrink: 0;
 			}
 			.intro-points {
 				display: grid;
