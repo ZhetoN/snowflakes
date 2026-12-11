@@ -25,7 +25,7 @@
 		<meta property="og:description" content="Paper snowflakes: a printable template and a 3D printing model · Papīra sniegpārslas: šablons drukāšanai un modelis 3D drukai · Бумажные снежинки: шаблон для печати и модель для 3D-печати">
 		<meta property="og:type" content="website">
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="e5c933d-1797007899">
+		<meta name="version" content="e5c933d-1797007961">
 		<style>
 			html, body {
 				height: 100%;
@@ -435,6 +435,10 @@
 			}
 			.intro-install-lead {
 				font-weight: 600;
+			}
+			.intro-install-how {
+				font-size: 12.5px;
+				color: #5b7891;
 			}
 			#introInstallButton {
 				margin-top: 4px;
@@ -1152,7 +1156,8 @@
 			<div class="intro-more" data-t="intro4"></div>
 			<div id="introInstallBlock" class="intro-install" hidden>
 				<div class="intro-install-lead" data-t="installLead"></div>
-				<div id="introInstall"></div>
+				<div data-t="installWhy"></div>
+				<div id="introInstall" class="intro-install-how"></div>
 				<button id="introInstallButton" class="wide" hidden data-t="installButton">Добавить на главный экран</button>
 			</div>
 			<button id="introOk" class="wide" data-t="introOk">Понятно</button>
@@ -1323,11 +1328,11 @@
 					intro2: 'Шаблон — PDF на лист A4: квадрат с клином, который надо вырезать. Печатай в масштабе 100 % и отрежь квадрат.',
 					intro3: 'Сложи по картинкам, вырежи заштрихованное через все слои и разверни — получится снежинка с экрана.',
 					intro4: 'Понравилась — сохрани в «Мои снежинки». Для 3D-принтера есть модель STL.',
-					installLead: 'Хочешь, чтобы снежинки были под рукой?',
-					installApp: 'Добавь значок со снежинкой на экран — и открывай одним нажатием.',
-					installIos: 'Добавь значок со снежинкой на экран: нажми «Поделиться» (если не видно — сперва «•••»), потом «На экран „Домой“».',
-					installAndroid: 'Добавь значок со снежинкой на экран: нажми три точки вверху справа, потом «Добавить на главный экран».',
-					installButton: 'Добавить значок на экран', installButtonDesk: 'Добавить значок на компьютер',
+					installLead: 'Поставь снежинки значком на экран',
+					installWhy: 'Будут открываться одним касанием, на весь экран — ссылку искать не придётся.',
+					installIos: 'В Safari: «Поделиться» → «На экран „Домой“» (если «Поделиться» не видно — оно в «•••»).',
+					installAndroid: 'В Chrome: три точки вверху справа → «Добавить на главный экран».',
+					installButton: 'Поставить значок', installButtonDesk: 'Поставить значок',
 					print: {
 						title: x => `Снежинка № ${x.seed} · ${x.count} ${plural(x.count, 'вырез', 'выреза', 'вырезов')} · ${x.size} см`,
 						scale: 'Печатать в масштабе 100 %.',
@@ -1349,11 +1354,11 @@
 					intro2: 'Šablons ir PDF uz A4 lapas: kvadrāts ar ķīli, kas jāizgriež. Drukā mērogā 100 % un nogriez kvadrātu.',
 					intro3: 'Saloki pēc attēliem, izgriez iesvītroto caur visām kārtām un atloki — iznāks sniegpārsla no ekrāna.',
 					intro4: 'Patīk — saglabā sadaļā “Manas sniegpārslas”. 3D printerim ir STL modelis.',
-					installLead: 'Gribi, lai sniegpārslas būtu pa rokai?',
-					installApp: 'Pievieno ekrānam ikonu ar sniegpārslu — un atver ar vienu pieskārienu.',
-					installIos: 'Pievieno ekrānam ikonu ar sniegpārslu: nospied “Kopīgot” (ja neredzi — vispirms “•••”), tad “Pievienot sākuma ekrānam”.',
-					installAndroid: 'Pievieno ekrānam ikonu ar sniegpārslu: nospied trīs punktus augšā pa labi, tad “Pievienot sākuma ekrānam”.',
-					installButton: 'Pievienot ikonu ekrānam', installButtonDesk: 'Pievienot ikonu datoram',
+					installLead: 'Uzliec sniegpārslas ar ikonu uz ekrāna',
+					installWhy: 'Tās atvērsies ar vienu pieskārienu, pa visu ekrānu — saite nebūs jāmeklē.',
+					installIos: 'Safari: “Kopīgot” → “Pievienot sākuma ekrānam” (ja “Kopīgot” neredzi — tas ir zem “•••”).',
+					installAndroid: 'Chrome: trīs punkti augšā pa labi → “Pievienot sākuma ekrānam”.',
+					installButton: 'Uzlikt ikonu', installButtonDesk: 'Uzlikt ikonu',
 					print: {
 						title: x => `Sniegpārsla Nr. ${x.seed} · ${x.count} ${x.count % 10 === 1 && x.count % 100 !== 11 ? 'iegriezums' : 'iegriezumi'} · ${x.size} cm`,
 						scale: 'Drukāt mērogā 100 %.',
@@ -1375,11 +1380,11 @@
 					intro2: 'The template is a PDF for an A4 sheet: a square with the wedge to cut. Print at 100 % scale and cut out the square.',
 					intro3: 'Fold it as the pictures show, cut away the hatched part through all layers and unfold — you get the snowflake from the screen.',
 					intro4: 'Like one? Save it to “My snowflakes”. There is also an STL model for 3D printers.',
-					installLead: 'Want the snowflakes at hand?',
-					installApp: 'Put a snowflake icon on your screen and open it with one tap.',
-					installIos: 'Put a snowflake icon on your screen: tap Share (if you can’t see it, tap “•••” first), then “Add to Home Screen”.',
-					installAndroid: 'Put a snowflake icon on your screen: tap the three dots at the top right, then “Add to Home screen”.',
-					installButton: 'Add the icon to the screen', installButtonDesk: 'Add the icon to the computer',
+					installLead: 'Put the snowflakes on your screen as an icon',
+					installWhy: 'They will open with one tap, full screen — no need to look for the link.',
+					installIos: 'In Safari: Share → “Add to Home Screen” (if you can’t see Share, it’s under “•••”).',
+					installAndroid: 'In Chrome: the three dots at the top right → “Add to Home screen”.',
+					installButton: 'Add the icon', installButtonDesk: 'Add the icon',
 					print: {
 						title: x => `Snowflake No. ${x.seed} · ${x.count} ${x.count === 1 ? 'cut' : 'cuts'} · ${x.size} cm`,
 						scale: 'Print at 100 % scale.',
@@ -3311,10 +3316,11 @@
 				const line = document.getElementById('introInstall');
 				const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 				const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-				const key = standalone || installed ? null : installPrompt ? 'installApp'
+				const key = standalone || installed ? null : installPrompt ? 'button'
 					: ios ? 'installIos' : /Android/.test(navigator.userAgent) ? 'installAndroid' : null;
 				document.getElementById('introInstallBlock').hidden = !key;
-				if (key) {
+				line.hidden = key === 'button';
+				if (key && key !== 'button') {
 					line.dataset.t = key;   // при смене языка — translate()
 					line.textContent = t(key);
 				}
