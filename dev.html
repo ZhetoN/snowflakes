@@ -25,7 +25,7 @@
 		<meta property="og:description" content="Paper snowflakes: a printable template and a 3D printing model · Papīra sniegpārslas: šablons drukāšanai un modelis 3D drukai · Бумажные снежинки: шаблон для печати и модель для 3D-печати">
 		<meta property="og:type" content="website">
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="e5c933d-1797007807">
+		<meta name="version" content="e5c933d-1797007899">
 		<style>
 			html, body {
 				height: 100%;
@@ -1324,10 +1324,10 @@
 					intro3: 'Сложи по картинкам, вырежи заштрихованное через все слои и разверни — получится снежинка с экрана.',
 					intro4: 'Понравилась — сохрани в «Мои снежинки». Для 3D-принтера есть модель STL.',
 					installLead: 'Хочешь, чтобы снежинки были под рукой?',
-					installApp: 'Появится значок — снежинки будут открываться сразу, без браузера.',
-					installIos: 'В Safari: «Поделиться» → «На экран „Домой“». Появится значок — снежинки будут открываться сразу, без браузера.',
-					installAndroid: 'В Chrome: меню ⋮ → «Добавить на главный экран». Появится значок — снежинки будут открываться сразу, без браузера.',
-					installButton: 'Добавить на главный экран', installButtonDesk: 'Добавить на рабочий стол',
+					installApp: 'Добавь значок со снежинкой на экран — и открывай одним нажатием.',
+					installIos: 'Добавь значок со снежинкой на экран: нажми «Поделиться» (если не видно — сперва «•••»), потом «На экран „Домой“».',
+					installAndroid: 'Добавь значок со снежинкой на экран: нажми три точки вверху справа, потом «Добавить на главный экран».',
+					installButton: 'Добавить значок на экран', installButtonDesk: 'Добавить значок на компьютер',
 					print: {
 						title: x => `Снежинка № ${x.seed} · ${x.count} ${plural(x.count, 'вырез', 'выреза', 'вырезов')} · ${x.size} см`,
 						scale: 'Печатать в масштабе 100 %.',
@@ -1350,10 +1350,10 @@
 					intro3: 'Saloki pēc attēliem, izgriez iesvītroto caur visām kārtām un atloki — iznāks sniegpārsla no ekrāna.',
 					intro4: 'Patīk — saglabā sadaļā “Manas sniegpārslas”. 3D printerim ir STL modelis.',
 					installLead: 'Gribi, lai sniegpārslas būtu pa rokai?',
-					installApp: 'Parādīsies ikona — sniegpārslas atvērsies uzreiz, bez pārlūka.',
-					installIos: 'Safari: “Kopīgot” → “Pievienot sākuma ekrānam”. Parādīsies ikona — sniegpārslas atvērsies uzreiz, bez pārlūka.',
-					installAndroid: 'Chrome: izvēlne ⋮ → “Pievienot sākuma ekrānam”. Parādīsies ikona — sniegpārslas atvērsies uzreiz, bez pārlūka.',
-					installButton: 'Pievienot sākuma ekrānam', installButtonDesk: 'Pievienot darbvirsmai',
+					installApp: 'Pievieno ekrānam ikonu ar sniegpārslu — un atver ar vienu pieskārienu.',
+					installIos: 'Pievieno ekrānam ikonu ar sniegpārslu: nospied “Kopīgot” (ja neredzi — vispirms “•••”), tad “Pievienot sākuma ekrānam”.',
+					installAndroid: 'Pievieno ekrānam ikonu ar sniegpārslu: nospied trīs punktus augšā pa labi, tad “Pievienot sākuma ekrānam”.',
+					installButton: 'Pievienot ikonu ekrānam', installButtonDesk: 'Pievienot ikonu datoram',
 					print: {
 						title: x => `Sniegpārsla Nr. ${x.seed} · ${x.count} ${x.count % 10 === 1 && x.count % 100 !== 11 ? 'iegriezums' : 'iegriezumi'} · ${x.size} cm`,
 						scale: 'Drukāt mērogā 100 %.',
@@ -1376,10 +1376,10 @@
 					intro3: 'Fold it as the pictures show, cut away the hatched part through all layers and unfold — you get the snowflake from the screen.',
 					intro4: 'Like one? Save it to “My snowflakes”. There is also an STL model for 3D printers.',
 					installLead: 'Want the snowflakes at hand?',
-					installApp: 'You get an icon, and the snowflakes open straight away, without the browser.',
-					installIos: 'In Safari: Share → “Add to Home Screen”. You get an icon, and the snowflakes open straight away, without the browser.',
-					installAndroid: 'In Chrome: menu ⋮ → “Add to Home screen”. You get an icon, and the snowflakes open straight away, without the browser.',
-					installButton: 'Add to Home screen', installButtonDesk: 'Add to desktop',
+					installApp: 'Put a snowflake icon on your screen and open it with one tap.',
+					installIos: 'Put a snowflake icon on your screen: tap Share (if you can’t see it, tap “•••” first), then “Add to Home Screen”.',
+					installAndroid: 'Put a snowflake icon on your screen: tap the three dots at the top right, then “Add to Home screen”.',
+					installButton: 'Add the icon to the screen', installButtonDesk: 'Add the icon to the computer',
 					print: {
 						title: x => `Snowflake No. ${x.seed} · ${x.count} ${x.count === 1 ? 'cut' : 'cuts'} · ${x.size} cm`,
 						scale: 'Print at 100 % scale.',
