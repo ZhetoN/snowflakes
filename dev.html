@@ -25,7 +25,7 @@
 		<meta property="og:description" content="Paper snowflakes: a printable template and a 3D printing model · Papīra sniegpārslas: šablons drukāšanai un modelis 3D drukai · Бумажные снежинки: шаблон для печати и модель для 3D-печати">
 		<meta property="og:type" content="website">
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="e5c933d-1797007961">
+		<meta name="version" content="e5c933d-1797008106">
 		<style>
 			html, body {
 				height: 100%;
@@ -432,9 +432,6 @@
 			}
 			.intro-install[hidden] {
 				display: none;
-			}
-			.intro-install-lead {
-				font-weight: 600;
 			}
 			.intro-install-how {
 				font-size: 12.5px;
@@ -1155,8 +1152,7 @@
 			<div id="introSteps" class="intro-steps"></div>
 			<div class="intro-more" data-t="intro4"></div>
 			<div id="introInstallBlock" class="intro-install" hidden>
-				<div class="intro-install-lead" data-t="installLead"></div>
-				<div data-t="installWhy"></div>
+				<div id="introInstallWhy"></div>
 				<div id="introInstall" class="intro-install-how"></div>
 				<button id="introInstallButton" class="wide" hidden data-t="installButton">Добавить на главный экран</button>
 			</div>
@@ -1328,8 +1324,8 @@
 					intro2: 'Шаблон — PDF на лист A4: квадрат с клином, который надо вырезать. Печатай в масштабе 100 % и отрежь квадрат.',
 					intro3: 'Сложи по картинкам, вырежи заштрихованное через все слои и разверни — получится снежинка с экрана.',
 					intro4: 'Понравилась — сохрани в «Мои снежинки». Для 3D-принтера есть модель STL.',
-					installLead: 'Поставь снежинки значком на экран',
-					installWhy: 'Будут открываться одним касанием, на весь экран — ссылку искать не придётся.',
+					installWhy: 'Чтобы снежинки всегда были под рукой, этот сайт можно поставить на экран телефона значком — как обычное приложение. Особенно удобно детям: одно касание, и никаких ссылок и вкладок.',
+					installWhyDesk: 'Чтобы снежинки всегда были под рукой, этот сайт можно поставить на компьютер значком — как обычную программу.',
 					installIos: 'В Safari: «Поделиться» → «На экран „Домой“» (если «Поделиться» не видно — оно в «•••»).',
 					installAndroid: 'В Chrome: три точки вверху справа → «Добавить на главный экран».',
 					installButton: 'Поставить значок', installButtonDesk: 'Поставить значок',
@@ -1354,8 +1350,8 @@
 					intro2: 'Šablons ir PDF uz A4 lapas: kvadrāts ar ķīli, kas jāizgriež. Drukā mērogā 100 % un nogriez kvadrātu.',
 					intro3: 'Saloki pēc attēliem, izgriez iesvītroto caur visām kārtām un atloki — iznāks sniegpārsla no ekrāna.',
 					intro4: 'Patīk — saglabā sadaļā “Manas sniegpārslas”. 3D printerim ir STL modelis.',
-					installLead: 'Uzliec sniegpārslas ar ikonu uz ekrāna',
-					installWhy: 'Tās atvērsies ar vienu pieskārienu, pa visu ekrānu — saite nebūs jāmeklē.',
+					installWhy: 'Lai sniegpārslas vienmēr būtu pa rokai, šo vietni var uzlikt uz telefona ekrāna ar ikonu — kā parastu lietotni. Īpaši ērti bērniem: viens pieskāriens, un nekādu saišu un cilņu.',
+					installWhyDesk: 'Lai sniegpārslas vienmēr būtu pa rokai, šo vietni var uzlikt datorā ar ikonu — kā parastu programmu.',
 					installIos: 'Safari: “Kopīgot” → “Pievienot sākuma ekrānam” (ja “Kopīgot” neredzi — tas ir zem “•••”).',
 					installAndroid: 'Chrome: trīs punkti augšā pa labi → “Pievienot sākuma ekrānam”.',
 					installButton: 'Uzlikt ikonu', installButtonDesk: 'Uzlikt ikonu',
@@ -1380,8 +1376,8 @@
 					intro2: 'The template is a PDF for an A4 sheet: a square with the wedge to cut. Print at 100 % scale and cut out the square.',
 					intro3: 'Fold it as the pictures show, cut away the hatched part through all layers and unfold — you get the snowflake from the screen.',
 					intro4: 'Like one? Save it to “My snowflakes”. There is also an STL model for 3D printers.',
-					installLead: 'Put the snowflakes on your screen as an icon',
-					installWhy: 'They will open with one tap, full screen — no need to look for the link.',
+					installWhy: 'To keep your snowflakes at hand, you can put this site on your phone’s home screen as an icon — just like an ordinary app. Especially handy for kids: one tap, no links or tabs.',
+					installWhyDesk: 'To keep your snowflakes at hand, you can put this site on your computer as an icon — just like an ordinary program.',
 					installIos: 'In Safari: Share → “Add to Home Screen” (if you can’t see Share, it’s under “•••”).',
 					installAndroid: 'In Chrome: the three dots at the top right → “Add to Home screen”.',
 					installButton: 'Add the icon', installButtonDesk: 'Add the icon',
@@ -3320,6 +3316,9 @@
 					: ios ? 'installIos' : /Android/.test(navigator.userAgent) ? 'installAndroid' : null;
 				document.getElementById('introInstallBlock').hidden = !key;
 				line.hidden = key === 'button';
+				const why = document.getElementById('introInstallWhy');
+				why.dataset.t = /Android|iPhone|iPad|iPod/.test(navigator.userAgent) || ios ? 'installWhy' : 'installWhyDesk';
+				why.textContent = t(why.dataset.t);
 				if (key && key !== 'button') {
 					line.dataset.t = key;   // при смене языка — translate()
 					line.textContent = t(key);
