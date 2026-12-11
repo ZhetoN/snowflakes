@@ -25,7 +25,7 @@
 		<meta property="og:description" content="Paper snowflakes: a printable template and a 3D printing model · Papīra sniegpārslas: šablons drukāšanai un modelis 3D drukai · Бумажные снежинки: шаблон для печати и модель для 3D-печати">
 		<meta property="og:type" content="website">
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="e1a4195-1797006613">
+		<meta name="version" content="e5c933d-1797007508">
 		<style>
 			html, body {
 				height: 100%;
@@ -1130,6 +1130,7 @@
 			</ol>
 			<div id="introSteps" class="intro-steps"></div>
 			<div class="intro-more" data-t="intro4"></div>
+			<div id="introInstall" class="intro-more" hidden></div>
 			<button id="introOk" class="wide" data-t="introOk">Понятно</button>
 		</dialog>
 		<dialog id="calibration">
@@ -1298,6 +1299,8 @@
 					intro2: 'Шаблон — PDF на лист A4: квадрат с клином, который надо вырезать. Печатай в масштабе 100 % и отрежь квадрат.',
 					intro3: 'Сложи по картинкам, вырежи заштрихованное через все слои и разверни — получится снежинка с экрана.',
 					intro4: 'Понравилась — сохрани в «Мои снежинки». Для 3D-принтера есть модель STL.',
+					installIos: 'Как приложение: в Safari «Поделиться» → «На экран „Домой“».',
+					installAndroid: 'Как приложение: в Chrome меню ⋮ → «Добавить на главный экран».',
 					print: {
 						title: x => `Снежинка № ${x.seed} · ${x.count} ${plural(x.count, 'вырез', 'выреза', 'вырезов')} · ${x.size} см`,
 						scale: 'Печатать в масштабе 100 %.',
@@ -1319,6 +1322,8 @@
 					intro2: 'Šablons ir PDF uz A4 lapas: kvadrāts ar ķīli, kas jāizgriež. Drukā mērogā 100 % un nogriez kvadrātu.',
 					intro3: 'Saloki pēc attēliem, izgriez iesvītroto caur visām kārtām un atloki — iznāks sniegpārsla no ekrāna.',
 					intro4: 'Patīk — saglabā sadaļā “Manas sniegpārslas”. 3D printerim ir STL modelis.',
+					installIos: 'Kā lietotne: Safari “Kopīgot” → “Pievienot sākuma ekrānam”.',
+					installAndroid: 'Kā lietotne: Chrome izvēlnē ⋮ → “Pievienot sākuma ekrānam”.',
 					print: {
 						title: x => `Sniegpārsla Nr. ${x.seed} · ${x.count} ${x.count % 10 === 1 && x.count % 100 !== 11 ? 'iegriezums' : 'iegriezumi'} · ${x.size} cm`,
 						scale: 'Drukāt mērogā 100 %.',
@@ -1340,6 +1345,8 @@
 					intro2: 'The template is a PDF for an A4 sheet: a square with the wedge to cut. Print at 100 % scale and cut out the square.',
 					intro3: 'Fold it as the pictures show, cut away the hatched part through all layers and unfold — you get the snowflake from the screen.',
 					intro4: 'Like one? Save it to “My snowflakes”. There is also an STL model for 3D printers.',
+					installIos: 'As an app: in Safari, Share → “Add to Home Screen”.',
+					installAndroid: 'As an app: in Chrome, menu ⋮ → “Add to Home screen”.',
 					print: {
 						title: x => `Snowflake No. ${x.seed} · ${x.count} ${x.count === 1 ? 'cut' : 'cuts'} · ${x.size} cm`,
 						scale: 'Print at 100 % scale.',
@@ -3236,8 +3243,21 @@
 					return `<div class="intro-step"><svg viewBox="0 0 ${box} ${box}" xmlns="${SVG_NS}">${body}</svg><div>${t('print').steps[index]}</div></div>`;
 				}).join('');
 			}
+			// на экран «Домой»: на iPhone и Android — как, если ещё не оттуда открыто
+			function introInstall() {
+				const line = document.getElementById('introInstall');
+				const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+				const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+				const key = standalone ? null : ios ? 'installIos' : /Android/.test(navigator.userAgent) ? 'installAndroid' : null;
+				line.hidden = !key;
+				if (key) {
+					line.dataset.t = key;   // при смене языка — translate()
+					line.textContent = t(key);
+				}
+			}
 			function openIntro() {
 				document.getElementById('introSteps').innerHTML = introSteps();
+				introInstall();
 				intro.showModal();
 				intro.scrollTop = 0;
 				theme(dimmed);
