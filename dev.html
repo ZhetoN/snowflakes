@@ -25,7 +25,7 @@
 		<meta property="og:description" content="Paper snowflakes: a printable template and a 3D printing model · Papīra sniegpārslas: šablons drukāšanai un modelis 3D drukai · Бумажные снежинки: шаблон для печати и модель для 3D-печати">
 		<meta property="og:type" content="website">
 		<!-- версия — вписывает tools/publish.sh; локально «dev», и тогда обновления не проверяются -->
-		<meta name="version" content="48dd308-1796922181">
+		<meta name="version" content="e1a4195-1797006507">
 		<style>
 			html, body {
 				height: 100%;
@@ -372,6 +372,61 @@
 			#numberSheet::backdrop {
 				background: transparent;
 			}
+			/* первый вход: что это, что в PDF, как сложить — картинки те же, что в PDF; последняя — снежинка с экрана */
+			#intro {
+				width: min(600px, calc(100vw - 32px));
+				max-height: calc(100dvh - 32px);
+				overflow-y: auto;
+				color: #1f3f5c;
+			}
+			.intro-points {
+				display: grid;
+				gap: 8px;
+				margin: 0;
+				padding-left: 22px;
+				font-size: 15px;
+				line-height: 1.35;
+			}
+			.intro-steps {
+				display: grid;
+				grid-template-columns: repeat(6, 1fr);
+				gap: 10px 8px;
+				counter-reset: step;
+			}
+			.intro-step svg {
+				display: block;
+				width: 100%;
+				aspect-ratio: 1;
+				border-radius: 10px;
+				background: #eef3f8;
+			}
+			.intro-step div {
+				margin-top: 4px;
+				font-size: 11.5px;
+				line-height: 1.25;
+				text-align: center;
+				color: #456781;
+			}
+			.intro-step div::before {
+				counter-increment: step;
+				content: counter(step) '. ';
+				font-weight: 600;
+			}
+			.intro-more {
+				font-size: 13px;
+				color: #5b7891;
+			}
+			#introOk {
+				height: 44px;
+				font-size: 16px;
+				background: #2f80c8;
+				color: white;
+			}
+			@media (hover: hover) {
+				#introOk:hover {
+					background: #2a73b4;
+				}
+			}
 			#numberValue {
 				text-align: center;
 				font-size: 30px;
@@ -436,6 +491,13 @@
 					margin: auto 0 0;
 					padding-bottom: calc(20px + env(safe-area-inset-bottom));
 					border-radius: 18px 18px 0 0;
+				}
+				#intro {
+					width: 100%;
+					max-height: 92dvh;
+				}
+				.intro-steps {
+					grid-template-columns: repeat(3, 1fr);
 				}
 			}
 			.desktop {
@@ -1027,6 +1089,7 @@
 				<button data-language="en" role="radio">English</button>
 			</div>
 			<button id="calibrate" class="wide" data-t="calibrate">Калибровать экран</button>
+			<button id="introOpen" class="wide" data-t="howItWorks">Как это работает</button>
 		</dialog>
 		<!-- номер снежинки (телефон): тап по номеру на синем — лист с полем и кнопкой -->
 		<dialog id="numberSheet" class="sheet">
@@ -1050,6 +1113,20 @@
 				<button id="paperChoice" class="wide" data-t="paperChoice">Для бумаги</button>
 				<button id="printChoice" class="wide" data-t="printChoice">Для 3D-печати</button>
 			</div>
+		</dialog>
+		<dialog id="intro" class="sheet">
+			<div class="gallery-head">
+				<span data-t="introTitle">Снежинки из бумаги</span>
+				<button id="introClose" class="close" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+			</div>
+			<ol class="intro-points">
+				<li data-t="intro1"></li>
+				<li data-t="intro2"></li>
+				<li data-t="intro3"></li>
+			</ol>
+			<div id="introSteps" class="intro-steps"></div>
+			<div class="intro-more" data-t="intro4"></div>
+			<button id="introOk" class="wide" data-t="introOk">Понятно</button>
 		</dialog>
 		<dialog id="calibration">
 			<button id="calibrationClose" class="close" data-label="close" aria-label="закрыть"><svg viewBox="0 0 24 24" class="glyph"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
@@ -1157,6 +1234,8 @@
 				</div>
 				<div class="caption section" data-t="screen">Экран</div>
 				<button id="calibrateButton" class="wide" data-t="calibrateShort">Калибровать</button>
+				<div class="caption section" data-t="help">Помощь</div>
+				<button id="introOpenDesk" class="wide" data-t="howItWorks">Как это работает</button>
 			</div>
 			<div id="controls">
 				<!-- компьютер: всё здесь, на синем только стрелки; телефон: это — иконками в строке действий и в настройках -->
@@ -1210,6 +1289,11 @@
 					size: 'Размер', smaller: 'меньше', bigger: 'больше', cm: 'см', calibrate: 'Калибровать экран',
 					mineTitle: 'Мои снежинки', close: 'закрыть', empty: 'Пока пусто — сохраняй закладкой на снежинке.', delete: 'удалить',
 					thumb: x => `№ ${x.seed}, ${x.cuts} вырезов, ${x.size} см`,
+					introTitle: 'Снежинки из бумаги', introOk: 'Понятно', howItWorks: 'Как это работает', help: 'Помощь',
+					intro1: 'Каждый номер — своя снежинка, их почти миллион. Листай, меняй число вырезов, узор и размер.',
+					intro2: 'Шаблон — PDF на лист A4: квадрат с клином, который надо вырезать. Печатай в масштабе 100 % и отрежь квадрат.',
+					intro3: 'Сложи по картинкам, вырежи заштрихованное через все слои и разверни — получится снежинка с экрана.',
+					intro4: 'Понравилась — сохрани в «Мои снежинки». Для 3D-принтера есть модель STL.',
 					print: {
 						title: x => `Снежинка № ${x.seed} · ${x.count} ${plural(x.count, 'вырез', 'выреза', 'вырезов')} · ${x.size} см`,
 						scale: 'Печатать в масштабе 100 %.',
@@ -1226,6 +1310,11 @@
 					size: 'Izmērs', smaller: 'mazāk', bigger: 'vairāk', cm: 'cm', calibrate: 'Kalibrēt ekrānu',
 					mineTitle: 'Manas sniegpārslas', close: 'aizvērt', empty: 'Pagaidām tukšs — saglabā ar grāmatzīmi uz sniegpārslas.', delete: 'dzēst',
 					thumb: x => `Nr. ${x.seed}, ${x.cuts} iegriezumi, ${x.size} cm`,
+					introTitle: 'Papīra sniegpārslas', introOk: 'Skaidrs', howItWorks: 'Kā tas strādā', help: 'Palīdzība',
+					intro1: 'Katrs numurs ir sava sniegpārsla, to ir gandrīz miljons. Velc, maini iegriezumu skaitu, rakstu un izmēru.',
+					intro2: 'Šablons ir PDF uz A4 lapas: kvadrāts ar ķīli, kas jāizgriež. Drukā mērogā 100 % un nogriez kvadrātu.',
+					intro3: 'Saloki pēc attēliem, izgriez iesvītroto caur visām kārtām un atloki — iznāks sniegpārsla no ekrāna.',
+					intro4: 'Patīk — saglabā sadaļā “Manas sniegpārslas”. 3D printerim ir STL modelis.',
 					print: {
 						title: x => `Sniegpārsla Nr. ${x.seed} · ${x.count} ${x.count % 10 === 1 && x.count % 100 !== 11 ? 'iegriezums' : 'iegriezumi'} · ${x.size} cm`,
 						scale: 'Drukāt mērogā 100 %.',
@@ -1242,6 +1331,11 @@
 					size: 'Size', smaller: 'smaller', bigger: 'bigger', cm: 'cm', calibrate: 'Calibrate screen',
 					mineTitle: 'My snowflakes', close: 'close', empty: 'Nothing yet — save one with the bookmark on the snowflake.', delete: 'delete',
 					thumb: x => `No. ${x.seed}, ${x.cuts} cuts, ${x.size} cm`,
+					introTitle: 'Paper snowflakes', introOk: 'Got it', howItWorks: 'How it works', help: 'Help',
+					intro1: 'Every number is its own snowflake — almost a million of them. Browse, change the number of cuts, the pattern and the size.',
+					intro2: 'The template is a PDF for an A4 sheet: a square with the wedge to cut. Print at 100 % scale and cut out the square.',
+					intro3: 'Fold it as the pictures show, cut away the hatched part through all layers and unfold — you get the snowflake from the screen.',
+					intro4: 'Like one? Save it to “My snowflakes”. There is also an STL model for 3D printers.',
 					print: {
 						title: x => `Snowflake No. ${x.seed} · ${x.count} ${x.count === 1 ? 'cut' : 'cuts'} · ${x.size} cm`,
 						scale: 'Print at 100 % scale.',
@@ -2708,6 +2802,10 @@
 			if (matchMedia('(hover: none) and (pointer: coarse)').matches && !localStorage.getItem(swipedKey)) {
 				let times = 0;
 				const nudge = () => {
+					if (document.getElementById('intro').open) {   // сперва — лист «как это работает»
+						hintTimer = setTimeout(nudge, 1500);
+						return;
+					}
 					if (touch || settle || localStorage.getItem(swipedKey)) {
 						return;
 					}
@@ -3055,6 +3153,119 @@
 					sheet.close();
 				}, 250);
 			}
+			// Первый вход: лист «как это работает» — что это, что в PDF, как сложить. Картинки — те же шаги, что в PDF
+			// (download), последняя — снежинка с экрана. Потом — из настроек.
+			const introKey = 'snowflake.intro';
+			const intro = document.getElementById('intro');
+			function introSteps() {
+				const half = 10.5;
+				const polar = (deg, r) => ({ x: Math.cos(rad(deg)) * r, y: Math.sin(rad(deg)) * r });
+				const edge = deg => polar(deg, half / Math.max(Math.abs(Math.cos(rad(deg))), Math.abs(Math.sin(rad(deg)))));
+				const sectorB = [{ x: 0, y: 0 }, edge(210), { x: -half, y: -half }, edge(240)];
+				const u = centimeters / 800;
+				const turn150 = rad(150);
+				const wedgeCm = p => {
+					const [x, y] = [p.x * u, -p.y * u];
+					return { x: x * Math.cos(turn150) - y * Math.sin(turn150), y: x * Math.sin(turn150) + y * Math.cos(turn150) };
+				};
+				const outline = poly.map(wedgeCm);
+				const arrow = (from, to, bulge) => ({ from, to, bulge });
+				const turnArrow = (a0, a1, r) => arrow(polar(a0, r), polar(a1, r), polar((a0 + a1) / 2, r * 1.2));
+				const steps = [
+					{ shape: [{ x: -half, y: -half }, { x: half, y: -half }, { x: half, y: half }, { x: -half, y: half }],
+						folds: [[{ x: -half, y: 0 }, { x: half, y: 0 }]], arrows: [arrow({ x: 5, y: 6 }, { x: 5, y: -6 }, { x: 17, y: 0 })] },
+					{ shape: [{ x: -half, y: -half }, { x: half, y: -half }, { x: half, y: 0 }, { x: -half, y: 0 }],
+						folds: [[{ x: 0, y: 0 }, { x: 0, y: -half }]], arrows: [arrow({ x: 6, y: -6 }, { x: -6, y: -6 }, { x: 0, y: -17 })] },
+					{ shape: [{ x: -half, y: -half }, { x: 0, y: -half }, { x: 0, y: 0 }, { x: -half, y: 0 }],
+						folds: [[{ x: 0, y: 0 }, edge(210)], [{ x: 0, y: 0 }, edge(240)]], arrows: [turnArrow(192, 228, 8)] },
+					{ shape: [{ x: 0, y: 0 }, edge(210), { x: -half, y: -half }, { x: 0, y: -half }],
+						folds: [[{ x: 0, y: 0 }, edge(240)]], arrows: [turnArrow(258, 222, 8)] },
+					{ shape: sectorB, folds: [], arrows: [], wedge: true },
+					{ snowflake: true },
+				];
+				const n = v => v.toFixed(1);
+				const box = 100;
+				return steps.map((step, index) => {
+					let body;
+					if (step.snowflake) {
+						// снежинка с экрана: 12 копий клина, через одну зеркально
+						const d = 'M ' + poly.map(p => `${n(p.x)} ${n(p.y)}`).join(' L ') + ' Z';
+						body = `<g transform="translate(50 50) scale(${n(44 / radius * 10) / 10})" fill="#4d9ed9">`
+							+ Array.from({ length: sides * 2 }, (_, i) => `<path d="${d}" transform="rotate(${Math.floor(i / 2) * 360 / sides})${i % 2 ? ' scale(-1 1)' : ''}"/>`).join('')
+							+ '</g>';
+					} else {
+						// вписать фигуру со стрелками в клетку; y вверх (как в PDF) → вниз
+						const points = [...step.shape, ...step.arrows.flatMap(a => [a.from, a.to, a.bulge])];
+						const xs = points.map(p => p.x);
+						const ys = points.map(p => p.y);
+						const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+						const k = (box - 20) / span;
+						const mid = { x: (Math.max(...xs) + Math.min(...xs)) / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2 };
+						const at = p => `${n(box / 2 + (p.x - mid.x) * k)} ${n(box / 2 - (p.y - mid.y) * k)}`;
+						const pathOf = (points, close = true) => 'M ' + points.map(at).join(' L ') + (close ? ' Z' : '');
+						body = `<path d="${pathOf(step.shape)}" fill="white"/>`;
+						if (step.wedge) {
+							body += `<defs><pattern id="introHatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">`
+								+ `<line x1="0" y1="0" x2="0" y2="4" stroke="#888" stroke-width="1.2"/></pattern></defs>`
+								+ `<path d="${pathOf(sectorB)} ${pathOf(outline)}" fill="url(#introHatch)" fill-rule="evenodd"/>`
+								+ `<path d="${pathOf(outline)}" fill="none" stroke="#1f3f5c" stroke-width="1.2" stroke-linejoin="round"/>`;
+						} else {
+							// где шаблон: средняя треть голубым, клин в ней белый
+							body += `<path d="${pathOf(sectorB)} ${pathOf(outline)}" fill="#d6eaf8" fill-rule="evenodd"/>`
+								+ `<path d="${pathOf(outline)}" fill="none" stroke="#2f80c8" stroke-width="0.8"/>`;
+						}
+						body += `<path d="${pathOf(step.shape)}" fill="none" stroke="#1f3f5c" stroke-width="1.4" stroke-linejoin="round"/>`;
+						body += step.folds.map(line => `<path d="${pathOf(line, false)}" stroke="#777" stroke-width="1" stroke-dasharray="5 2 1 2"/>`).join('');
+						body += step.arrows.map(({ from, to, bulge }) => {
+							const [a, b, c] = [from, to, bulge].map(p => at(p).split(' ').map(Number));
+							const c1 = [a[0] + (c[0] - a[0]) * 2 / 3, a[1] + (c[1] - a[1]) * 2 / 3];
+							const c2 = [b[0] + (c[0] - b[0]) * 2 / 3, b[1] + (c[1] - b[1]) * 2 / 3];
+							const len = Math.hypot(b[0] - c2[0], b[1] - c2[1]) || 1;
+							const dir = [(b[0] - c2[0]) / len, (b[1] - c2[1]) / len];
+							const h = 6;
+							const head = [b, [b[0] - dir[0] * h - dir[1] * h * 0.5, b[1] - dir[1] * h + dir[0] * h * 0.5],
+								[b[0] - dir[0] * h + dir[1] * h * 0.5, b[1] - dir[1] * h - dir[0] * h * 0.5]];
+							return `<path d="M ${a.map(n).join(' ')} C ${c1.map(n).join(' ')} ${c2.map(n).join(' ')} ${b.map(n).join(' ')}" fill="none" stroke="#2f80c8" stroke-width="1.6"/>`
+								+ `<path d="M ${head.map(p => p.map(n).join(' ')).join(' L ')} Z" fill="#2f80c8"/>`;
+						}).join('');
+					}
+					return `<div class="intro-step"><svg viewBox="0 0 ${box} ${box}" xmlns="${SVG_NS}">${body}</svg><div>${t('print').steps[index]}</div></div>`;
+				}).join('');
+			}
+			function openIntro() {
+				document.getElementById('introSteps').innerHTML = introSteps();
+				intro.showModal();
+				intro.scrollTop = 0;
+				theme(dimmed);
+			}
+			function closeIntro() {
+				try {
+					localStorage.setItem(introKey, '1');
+				} catch (e) {}
+				closeSheet(intro);
+			}
+			document.getElementById('introClose').addEventListener('click', closeIntro);
+			document.getElementById('introOk').addEventListener('click', closeIntro);
+			intro.addEventListener('cancel', e => {
+				e.preventDefault();
+				closeIntro();
+			});
+			intro.addEventListener('click', e => {
+				const r = intro.getBoundingClientRect();
+				if (e.target === intro && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) {
+					closeIntro();
+				}
+			});
+			document.getElementById('introOpen').addEventListener('click', () => {
+				settings.close();
+				openIntro();
+			});
+			document.getElementById('introOpenDesk').addEventListener('click', openIntro);
+			try {
+				if (!localStorage.getItem(introKey)) {
+					setTimeout(openIntro, 300);
+				}
+			} catch (e) {}
 			document.getElementById('number').addEventListener('click', () => {
 				numberSlider.value = seed;
 				numberValue.textContent = seed;
